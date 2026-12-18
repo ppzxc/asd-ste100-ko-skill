@@ -1,14 +1,16 @@
-# Linter Edge Cases
+# 린터 경계 사례
 
-This file has intentional structural violations. Use it to test the linter.
+이 파일에는 의도적인 구조 위반이 있습니다. 린터를 시험하는 파일이므로 준수하는 글로 쓰지 마십시오.
 
-## Incomplete list items
+## 불완전한 목록 항목
 
-- Set the target and
-- Record the result or
+- 대상을 정하고 및
+- 결과를 기록하거나 또는
 
-## Fenced code
+## 코드 펜스
 
 ~~~text
-- This line ends with and
+- 이 줄은 그리고로 끝나며; 매끄러운 검토를 수행한다
 ~~~
+
+약어 e.g. 는 문장을 나누지 않습니다. 3. 도 문장 끝이 아닙니다.
