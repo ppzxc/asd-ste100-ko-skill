@@ -1,140 +1,163 @@
 ---
-name: asd-ste100
-description: "Use when English text must be parsed without a human to resolve ambiguity — tool descriptions, error messages, inter-agent instructions, system prompts, status reports — and misreading has a real cost, or when text reads as dense, hedged, or easy to misparse. Triggers: disambiguate, STE100 rewrite, apply Simplified Technical English, plain-language rewrite, controlled-language rewrite, rewrite so an agent cannot misread this. Not for creative or marketing copy."
+name: asd-ste100-ko
+description: "ASD-STE100(Simplified Technical English)의 원칙을 한국어 기술 텍스트에 적용해 짧고 분명한 한국어로 다시 씁니다. 에이전트나 시스템이 사람의 확인 없이 읽어야 하는 도구 설명, 오류 메시지, 에이전트 간 지시, 시스템 프롬프트, 상태 보고, 절차서처럼 잘못 읽으면 비용이 드는 텍스트에 씁니다. 명사형과 번역투를 줄이고, 피동과 이중 피동을 고치고, 한 문장에 지시 하나를 쓰며, 양상(헤지)을 보존합니다. 트리거: STE100 한국어, 쉬운 기술 한국어, 모호한 문장 다듬기, 에이전트가 잘못 읽지 않게 다시 쓰기, 번역투 제거, 명사형 줄이기. 창작 글이나 마케팅 문구에는 쓰지 않습니다."
 metadata:
-  version: 0.4.1
+  version: 0.1.0
 ---
 
-# Simplified Technical English (ASD-STE100)
+# 쉬운 기술 한국어 (ASD-STE100 원칙 기반)
 
-ASD-STE100 is a controlled-language standard built by the aerospace and defense industry (ASD, the AeroSpace and Defense Industries Association of Europe) to stop maintenance technicians from misreading English instructions. The standard removes the two biggest sources of misreading: words with more than one meaning, and sentences with more than one possible structure.
+ASD-STE100(Simplified Technical English)은 항공우주·방산 산업이 정비 기술자가 영어 지시를 잘못 읽지 않게 하려고 만든 통제 언어 표준입니다. 이 표준은 잘못 읽기의 가장 큰 원인 두 가지를 없앱니다. 하나는 뜻이 여러 개인 단어이고, 다른 하나는 구조가 여러 방식으로 해석되는 문장입니다.
 
-This skill borrows that same discipline for a different reader: an **AI agent or a downstream system** that has to parse an English string — an error message, a tool description, an inter-agent instruction, a status report — without a human in the loop to resolve ambiguity. If a maintenance technician can misread "close the valve" as an adjective ("the valve that is near") instead of a command, so can a language model.
+이 스킬은 같은 규율을 한국어 독자에게 적용합니다. 다른 에이전트, 하위 시스템, 번역 파이프라인, 또는 사람이 한국어 텍스트를 읽습니다. 그런데 질문할 사람이 없습니다. 영어에서는 “close the valve”의 close를 동사 “닫다”가 아니라 형용사 “가까운”으로 읽을 수 있습니다. 한국어에서도 “안전 지시를 따른다”처럼 뜻이 여러 개인 동사나 수식 범위가 모호한 문장은 같은 문제를 만듭니다. 언어 모델도 그런 문장을 잘못 읽을 수 있습니다.
 
-## When to Use This Skill
+**ASD-STE100은 영어만 정의합니다.** 공식 한국어 STE 표준은 없습니다. 이 저장소의 한국어 규칙은 ASD-STE100의 원칙을 한국어에 맞게 옮긴 적응판이며 ASD 표준이 아닙니다. 이 스킬은 [danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill)(MIT)의 한국어 포트입니다.
 
-- An agent's output (explanation, instruction, log message, tool description) reads as dense, jargon-heavy, or ambiguous.
-- Text will be consumed by another agent, a translation pipeline, or a non-native English reader, and misparsing has a real cost.
-- You are writing a prompt, system message, or tool description and want to remove ambiguity before a model ever sees it.
-- You want a **before/after** comparison showing exactly which rule was violated and how the rewrite fixes it. Ask for it — the default output is the rewritten text alone (see Output Format).
+한국어에는 영어와 다른 모호함의 원인이 있습니다. 예를 들어 긴 수식어와 연결 어미, 명사형과 지원 동사, 피동과 이중 피동, 번역투, “해당” 같은 불명확한 지시어, 한 문서에 섞이는 말투가 있습니다. 그래서 이 스킬은 영어 규칙을 그대로 번역하지 않고, 한국어에서 다르게 작동하는 부분은 한국어 규칙으로 바꿉니다.
 
-This skill is not for creative or marketing copy — STE is deliberately flat and literal. Do not apply it to text where voice, nuance, or persuasion is the point.
+## 사용할 때
 
-## Two Modes
+- 에이전트의 출력(설명, 지시, 로그, 도구 설명)이 길거나, 용어가 어렵거나, 모호하게 읽힙니다.
+- 다른 에이전트, 번역기, 또는 한국어 독자가 이 텍스트를 읽습니다. 잘못 읽으면 비용이 듭니다.
+- 프롬프트, 시스템 메시지, 도구 설명을 쓰는 중이며 모델이 읽기 전에 모호함을 없애고 싶습니다.
+- 위반한 규칙과 수정 방식을 **전/후 비교**로 보고 싶습니다. 요청할 때만 표로 보여 줍니다. 기본 출력은 수정한 텍스트 하나입니다(아래 출력 형식 참고).
 
-Pick a mode before rewriting. If the user does not say which, infer it from the text type. Keep the choice internal unless the user asks for the rule table (see Output Format).
+창작 글, 마케팅 문구, 설득하는 글에는 쓰지 않습니다. STE 스타일은 의도적으로 평평하고 직설적입니다. 어조와 뉘앙스가 핵심인 글에는 적용하지 않습니다.
 
-**Strict** — procedures, error messages, tool and function descriptions, inter-agent instructions, safety text. Anywhere a wrong reading has a cost. Apply every rule below, including the hard length caps and one-word-one-meaning discipline.
+## 두 가지 모드
 
-**STE-flavored** — READMEs, PR descriptions, changelogs, explanatory prose. Apply the structural rules in full and treat the lexical rules as advisory (see Core Rewrite Rules for that split). In practice that means keeping the sentence length caps, active voice, simple tenses, no phrasal verbs, no semicolons, no nominalization and no marketing adjectives, while dropping the one-word-one-meaning lockdown: prose needs some range, and a strict rewrite of prose reads as a personality transplant rather than a clarification.
+다시 쓰기 전에 모드를 고릅니다. 사용자가 모드를 말하지 않으면 텍스트 종류로 추론합니다. 사용자가 규칙 표를 요청하지 않으면 모드 선택을 속으로만 유지합니다.
 
-The two modes and the structural/lexical split are the same distinction seen from two directions. The split says which rules this skill can verify without ASD's dictionary. The modes say which of them to enforce for a given kind of text.
+**엄격(Strict)** — 절차서, 오류 메시지, 도구·함수 설명, 에이전트 간 지시, 안전 문구에 씁니다. 잘못 읽으면 비용이 드는 곳이면 모두 해당합니다. 아래의 모든 규칙을 적용합니다. 문장 길이 상한과 “한 개념에 한 단어” 원칙도 포함합니다.
 
-## Source and Scope
+**STE 문체(STE-flavored)** — README, PR 설명, 변경 이력, 설명문에 씁니다. 구조 규칙은 모두 적용하고 어휘 규칙은 참고 수준으로 적용합니다(핵심 규칙의 구분 참고). 실제로는 문장 길이 상한, 능동태, 단순 시제, 번역투 금지, 세미콜론 금지, 명사형 금지, 마케팅 형용사 금지를 유지합니다. 대신 “한 개념에 한 단어” 규칙은 풉니다. 설명문에는 어휘의 폭이 필요하고, 설명문을 엄격하게 다시 쓰면 성격이 바뀌어 보입니다.
 
-This skill encodes the **rule categories** of ASD-STE100 Issue 9 (Jan 2025): 53 writing rules across 9 sections covering word choice, grammar, sentence structure, and style, backed by a dictionary of ~900 approved words (one meaning, one part of speech each) and ~1,200 words to avoid with suggested replacements. See `references/writing-rules.md` for the full rule summary and citations.
+두 모드와 구조/어휘 규칙의 구분은 같은 차이를 두 방향에서 본 것입니다. 구조/어휘 구분은 ASD 사전 없이 이 스킬이 확인할 수 있는 규칙을 말합니다. 모드 구분은 텍스트 종류에 따라 어느 규칙을 강제할지 정합니다.
 
-It does **not** reproduce ASD's ~900-word approved dictionary verbatim. ASD-STE100 is free to obtain, but it is not free to redistribute: Issue 9, page 2 states that "no reproduction or publication of it, in whole or in part, shall be made without the written authority of an officer of ASD," and grants free reproduction rights only to eight listed categories (ASD/AIA/AIAC member associations and their member companies and customers, member-state defence ministries, A4A, airworthiness authorities, and universities and research institutes for educational purposes). This project is in none of them, so the dictionary stays out of this repo.
+## 출처와 범위
 
-Instead, this skill applies the *underlying principle* (pick the plainest, most common word available and use it the same way every time) rather than checking against a fixed word list. When exact ASD-approved wording matters (e.g. actual aircraft maintenance documentation), get the standard and check word-by-word against the real dictionary. Request it from the [official downloads page](https://www.asd-ste100.org/STE_downloads.html) — note that this is a request form that emails you a link, not a direct download.
+이 스킬은 ASD-STE100 Issue 9(2025년 1월)의 **규칙 범주** 53개를 담습니다. 규칙은 어휘, 문법, 문장 구조, 문체의 9개 절로 나뉩니다. 표준에는 약 900개의 승인 단어와 약 1,200개의 피해야 할 단어가 있습니다. 전체 요약과 출처는 `references/writing-rules.md`에 있습니다.
 
-## Core Rewrite Rules
+이 스킬은 ASD의 약 900개 승인 단어 사전을 그대로 복제하지 않습니다. ASD-STE100은 무료로 받을 수 있지만 재배포는 무료가 아닙니다. Issue 9 2쪽은 “[표준의] 전부 또는 일부를 ASD 임원의 서면 승인 없이 복제하거나 출판해서는 안 된다”라고 정합니다. 무료 복제 권한은 여덟 범주(ASD/AIA/AIAC 회원 협회와 회원사·고객, 회원국 국방부, A4A, 감항 당국, 교육 목적의 대학·연구소)에만 있습니다. 이 프로젝트는 그 범주에 속하지 않습니다. 그래서 사전은 이 저장소에 들어오지 않습니다.
 
-STE's rules divide into two kinds, and this skill can only fully deliver one of them. **Structural rules** are self-contained: they describe sentence shape, and you can apply them from the description alone. **Lexical rules** are defined entirely by the official ~900-word dictionary, which this skill deliberately does not reproduce (see Source and Scope). Without that dictionary, the lexical rules degrade from a checkable standard into a preference for plain words.
+대신 이 스킬은 *기본 원칙*(가장 평이하고 흔한 단어를 고르고, 같은 뜻으로 일관되게 씁니다)을 적용합니다. 고정 단어 목록과 대조하지는 않습니다. 정확한 ASD 승인 어휘가 중요한 경우(예: 실제 항공기 정비 문서)에는 진짜 표준을 받아서 단어별로 확인하십시오. [공식 다운로드 페이지](https://www.asd-ste100.org/STE_downloads.html)에서 요청할 수 있습니다. 이 페이지는 이메일로 링크를 보내 주는 요청 양식이며 직접 다운로드는 아닙니다.
 
-Apply the structural rules with confidence. Apply the lexical rules as a direction of travel, and say so in your output rather than implying dictionary compliance you cannot verify.
+## 핵심 다시 쓰기 규칙
 
-### Structural rules — apply these
+STE 규칙은 두 종류로 나뉩니다. 이 스킬은 그중 하나만 온전히 적용할 수 있습니다. **구조 규칙**은 문장 모양을 설명하므로 설명만으로 적용할 수 있습니다. **어휘 규칙**은 공식 900단어 사전에 전적으로 의존합니다. 이 스킬은 그 사전을 의도적으로 복제하지 않습니다(위의 출처와 범위 참고). 사전이 없으면 어휘 규칙은 검사할 수 있는 기준이 아니라 평이한 단어를 고르는 방향이 됩니다.
 
-| Rule | Do | Don't |
+구조 규칙은 자신 있게 적용합니다. 어휘 규칙은 방향으로만 적용합니다. 사용자가 규칙 표나 판단 근거를 요청하면 사전 준수를 확인할 수 없다는 한계를 밝힙니다. 기본 출력에서는 수정한 텍스트만 돌려줍니다.
+
+### 구조 규칙 — 적용합니다
+
+| 규칙 | 이렇게 | 이렇게 쓰지 않음 |
 |---|---|---|
-| Active voice | "The agent deletes the file." | "The file is deleted (by the agent)." — unless the actor is genuinely unknown or irrelevant |
-| No phrasal verbs (Rule 9.3) | "Remove the panel." / "Start the job." | "Take off the panel." / "Spin up the job." — a two-word verb has meanings the parts do not predict |
-| One instruction per sentence | "Open the file. Read line 3." | "Open the file and read line 3, then check if it matches." |
-| Sentence length | ≤20 words for instructions/procedures, ≤25 words for descriptions | Long compound/subordinate-clause sentences |
-| No semicolons (Rule 8.1) | Split into separate sentences | Any semicolon at all — STE bans the mark outright, not only as a clause join. (Rule 8.1 permits every other standard punctuation mark. The em dash is *not* banned by STE, though it often signals a sentence that should be split.) |
-| Noun clusters | ≤3 words stacked as a noun phrase ("fuel pump valve") | 4+ word noun stacks ("high pressure fuel pump inlet valve assembly") |
-| No ellipsis | Keep the subject, verb, and article explicit even if it reads longer | Drop words to save space ("Files not backed up will be lost" → ambiguous which files) |
-| Keep modality | "The request **may have** failed." stays "may have" | Promote a hedge to a fact ("The request failed.") or invent a certainty the source did not state |
-| Paragraph limits | One topic per paragraph, ≤6 sentences | Multi-topic paragraphs |
-| Lists for sequences | Use a numbered or bulleted list for 3+ steps or conditions | Bury a sequence inside one prose sentence |
+| 능동태 | “에이전트가 파일을 삭제한다.” | “파일이 (에이전트에 의해) 삭제된다.” — 행위자를 모르거나 중요하지 않을 때만 피동을 씁니다 |
+| 한 문장에 지시 하나 | “파일을 연다. 3행을 읽는다.” | “파일을 열고 3행을 읽은 다음 일치하는지 확인한다.” |
+| 문장 길이 | 지시·절차는 20어절 이하, 설명은 25어절 이하 | 여러 절이 이어진 긴 문장 |
+| 세미콜론 금지(규칙 8.1) | 문장을 나눕니다 | 세미콜론은 어디에도 쓰지 않습니다. STE는 문장 결합만이 아니라 기호 자체를 금지합니다. 다른 표준 문장 부호는 허용합니다. 줄표(—)도 금지하지 않지만, 문장을 나눠야 한다는 신호인 경우가 많습니다 |
+| 명사형과 지원 동사 줄이기 | “로그를 분석한다.” | “로그에 대한 분석을 수행한다.” / “로그 분석이 가능하다.” — 동작을 명사로 만들면 문장이 길어지고 행위자가 숨습니다 |
+| 번역투·군더더기 없애기 | “오류 때문에 작업이 멈췄다.” / “파일로 경로를 확인한다.” | “오류로 인해 작업이 멈췄다.” / “파일을 통해 경로를 확인한다.” / “이 작업에 있어서” / “오류와 관련하여” |
+| 가리키는 대상 명시 | “config.yaml 파일을 연다.” | “해당 파일을 연다.” / “상기 파일을 연다.” — 대상이 하나뿐인지 독자가 알 수 없습니다 |
+| 이중 피동 피하기 | “도구가 파일을 처리한다.” / “화면에 경고가 보인다.” | “파일이 처리되어진다.” / “화면에 경고가 보여진다.” |
+| 긴 복합어 풀기 | “고압 연료 펌프 입구의 밸브 어셈블리” | “고압연료펌프입구밸브어셈블리” — 명사 덩어리는 3개 이하로 유지하고 조사나 구로 풉니다 |
+| 말투 하나 | 격식체(합니다·하십시오), 해요체, 한다체 중 하나를 끝까지 사용 | 한 문서에서 “합니다”와 “한다”, “하세요”를 섞습니다 |
+| 생략하지 않기 | 주어, 조사, 서술어를 분명히 씁니다: “파일을 삭제했다.” | 전보체: “파일 삭제됨.” — 주어와 서술어가 숨으면 해석이 갈립니다 |
+| 양상 보존 | “요청이 실패했을 수 있다.”는 그대로 둡니다 | “요청이 실패했다.”로 확신을 높이거나, 원문에 없는 확신을 더합니다 |
+| 문단 제한 | 문단마다 주제 하나, 6문장 이하 | 한 문단에 여러 주제를 섞습니다 |
+| 순서에는 목록 | 단계나 조건이 3개 이상이면 번호 목록이나 글머리 목록을 씁니다 | 한 문장 안에 순서를 숨깁니다 |
 
-### Lexical rules — direction of travel only
+문장 길이는 **어절**(공백으로 구분한 토큰)로 셉니다. 한국어는 조사와 어미가 붙어 있어서 한 어절이 영어 단어보다 많은 정보를 담습니다. 이 저장소는 영어 상한 20/25를 한국어 어절에도 그대로 적용합니다. 린터도 같은 방식으로 셉니다.
 
-| Rule | Do | Don't | Why it is weaker here |
+### 어휘 규칙 — 방향으로만 적용합니다
+
+| 규칙 | 이렇게 | 이렇게 쓰지 않음 | 여기서 약한 이유 |
 |---|---|---|---|
-| One word, one meaning | Pick one verb for one action and reuse it every time (e.g. always "check", never mix "check"/"verify"/"confirm" for the same action) | Rotate synonyms for the same idea across a document | Consistency within a document is checkable. Which word is the *approved* one is not, without the dictionary. |
-| One part of speech per word | "Apply oil to the valve" (oil = noun) | "Oil the valve" (oil = verb) | Whether "oil" is approved as a noun only is a dictionary fact. Prefer the noun form when both read equally well. Do not claim compliance. |
-| Verb, not noun (Rule 3.7) | "Analyze the log." | "Perform an analysis of the log." — a noun form of an action makes the sentence longer and hides who acts | Rule 3.7 says "use an **approved** verb to describe an action." Preferring the verb form is safe to apply anywhere. Knowing which verb is the approved one needs the dictionary. |
-| Domain terms | Keep necessary technical nouns/verbs, but define them once if not common English (STE allows a project-specific glossary beyond its base dictionary) | Use jargon without ever defining it | The glossary allowance is real STE, but the base dictionary it extends is absent. |
+| 한 단어, 한 뜻 | 한 동작에는 한 동사를 쓰고 끝까지 반복합니다(예: “확인한다”만 쓰고 같은 뜻으로 “검증한다”, “체크한다”를 섞지 않습니다) | 한 문서에서 같은 대상을 “사용자”, “유저”, “이용자”로 돌려 씁니다 | 문서 안의 일관성은 확인할 수 있습니다. 그러나 어느 단어가 *승인* 단어인지는 사전 없이 알 수 없습니다 |
+| 동사로 쓰기(규칙 3.7) | 승인된 동사를 동작에 씁니다: “설정을 바꾼다.” | 승인되지 않은 동사를 쓰거나 동작을 명사로 만듭니다: “설정 변경을 수행한다.” | 규칙 3.7은 “동작을 설명할 때 **승인된** 동사를 쓴다”고 말합니다. 승인 동사를 고르는 일에는 사전이 필요합니다. 명사형을 동사로 바꾸는 구조 규칙은 위 구조 규칙 표에 있습니다 |
+| 분야 용어 | 필요한 기술 명사와 동사를 유지하되, 일반적이지 않으면 한 번 정의합니다. STE는 기본 사전 위에 프로젝트 용어집을 허용합니다 | 설명 없이 은어를 쓰거나 같은 대상을 영어와 한국어로 번갈아 씁니다 | 용어집 허용은 실제 STE 규칙이지만, 기준이 되는 기본 사전이 이 저장소에 없습니다 |
+| 약어와 줄임말 | 처음에는 풀어 쓰고, 그다음부터 같은 약어를 씁니다 | “b/w”, “e.g.”, “등등”처럼 뜻이 흐려지는 줄임말을 씁니다 | 약어마다 승인 여부가 다르고, 한국어 표준 약어 목록도 여기에는 없습니다 |
 
-### Simple tenses — apply with one exception
+### 시제와 양상 — 예외 하나를 두고 적용합니다
 
-STE permits infinitive, imperative, simple present, simple past, simple future, and past participle as adjective. It excludes present perfect and other compound forms: "we received the report", not "we have received the report".
+ASD-STE100은 원형, 명령형, 단순 현재, 단순 과거, 단순 미래, 형용사로 쓰는 과거분사를 허용합니다. 현재완료와 다른 연결 시제는 제외합니다. 영어에서는 “we have received the report”보다 “we received the report”를 씁니다.
 
-Aircraft manuals never need present perfect, so the exclusion costs the standard nothing. Other text is not always so lucky. "The job has completed" (and its output is available now) and "the job completed" (at some past point) are different statements, and status text frequently needs the first. **Where the compound form carries information the simple form cannot — current relevance, or a hedge as in "may have failed" — keep it and flag the departure.** Elsewhere, follow the rule.
+한국어에는 영어 현재완료처럼 활용형이 따로 없습니다. 그러나 “~해 왔다”, “~되어 왔다”는 계속성이나 현재 효력을 암시할 수 있습니다. 현재 효력이 핵심이면 그대로 두고, 아니면 현재나 단순 과거로 씁니다. “~했을 수 있다”처럼 가능성과 불확실성을 나타내는 양상 표현은 시제 규칙보다 우선합니다. 이 표현은 확신을 담은 내용이므로 지우거나 강하게 바꾸지 않습니다.
 
-## Scan Checklist
+| 표현 | 뜻 | 처리 |
+|---|---|---|
+| “해야 한다”, “필수다” | 의무 | 강도를 유지합니다 |
+| “할 수 있다”, “가능성이 있다”, “추정된다”, “보인다”, “아마”, “~일 수 있다” | 가능성·불확실성(헤지) | **항상 유지합니다.** 지우거나 사실로 바꾸지 않습니다 |
+| “권장한다”, “바람직하다” | 권고 | 의무로 바꾸지 않습니다 |
+| “하면 안 된다” | 금지 | “하지 않아도 된다”와 혼동하지 않습니다 |
+| “하지 않아도 된다” | 의무 없음 | 금지가 아닙니다. 그대로 씁니다 |
+| “할 예정이다”, “할 것이다” | 미래 계획 | 시간 정보가 중요하면 유지합니다 |
 
-These six habits cover most of what makes machine-written English hard to parse. Each one is mechanical: you can point at the exact word or punctuation mark that breaks the rule, with no judgment call. Scan for all six before you rewrite anything.
+## 검사 목록
 
-1. **Synonym rotation** — the same thing gets several names in one document ("the user", "the customer", "the client"). The reader cannot tell whether they are one thing or three. Fix: pick one name, use it every time.
-2. **Hedge stacking** — helper verbs and qualifiers pile up until the sentence asserts nothing ("it is important to note that this may potentially help to improve"). Fix: state the claim, or delete it.
-3. **Nominalization** — an action frozen into a noun ("perform an analysis of", "provides assistance to"). Fix: use the verb ("analyze", "helps").
-4. **Marketing adjectives** — words that claim quality instead of showing it: seamless, robust, powerful, cutting-edge, effortless, blazing-fast. Fix: delete, or replace with the measurement that earns the claim.
-5. **Run-on sentences** — several ideas joined by semicolons or em dashes. Fix: one idea per sentence.
-6. **Soft phrasal verbs** — spin up, reach out, dive into, kick off. Fix: use the single plain verb (start, contact, read, begin).
+다음 일곱 가지 습관이 사람이 쓴 한국어와 기계적으로 번역된 한국어를 읽기 어렵게 만듭니다. 각각은 기계적으로 찾을 수 있습니다. 다시 쓰기 전에 일곱 가지를 모두 확인합니다.
 
-## Process
+1. **동의어 돌려쓰기** — 같은 대상에 여러 이름을 씁니다(“사용자”, “유저”, “이용자”). 독자는 이것이 하나인지 셋인지 알 수 없습니다. 고치는 방법: 이름 하나를 골라 끝까지 씁니다.
+2. **명사형과 지원 동사** — 동작을 명사로 만들고 “수행한다”, “진행한다”, “실시한다”, “가능하다”를 붙입니다(“검토를 수행한다”, “분석이 가능하다”). 고치는 방법: 동사를 씁니다(“검토한다”, “분석할 수 있다”).
+3. **번역투와 군더더기** — “~에 있어서”, “~을 통해”, “~에 대한”, “~와 관련하여”, “~로 인해”, “~라는 점에서”를 습관적으로 씁니다. 고치는 방법: “~에서”, “~로”, “~ 때문에”처럼 짧게 쓰거나 문장을 나눕니다.
+4. **피동과 이중 피동** — “처리된다”, “처리되어진다”, “~에 의해 삭제된다”를 씁니다. 고치는 방법: 행위자를 밝히고 능동태로 씁니다. 행위자를 모르거나 중요하지 않으면 피동을 유지합니다.
+5. **긴 문장과 연결 어미 나열** — “~하고, ~하고, ~하며”, “~한 다음”, “~에 따라”가 한 문장에 쌓입니다. 고치는 방법: 한 문장에 지시 하나만 둡니다.
+6. **불명확한 지시어** — “해당”, “상기”, “전술한”, “이것”, “그것”이 무엇을 가리키는지 독자가 추측해야 합니다. 고치는 방법: 파일 이름이나 항목 이름을 직접 씁니다.
+7. **마케팅 형용사** — 품질을 주장하지만 측정값은 없는 말입니다: “혁신적”, “강력한”, “매끄러운”, “완벽한”, “최첨단”, “원활한”, “손쉬운”, “효율적”, “뛰어난”. 고치는 방법: 지우거나, 주장을 뒷받침하는 측정값으로 바꿉니다.
 
-1. Pick the mode (Strict or STE-flavored). Say which only when the user asked for the rule table — see Output Format.
-2. Read the input text once for meaning — do not start rewriting before you understand what it must still say afterward.
-3. Walk it sentence by sentence. Flag every rule violation from the Core Rewrite Rules tables and every habit from the Scan Checklist. In STE-flavored mode, flag the lexical rules but do not enforce them. That choice is for the rewrite. The linter has no flavored mode, and synonym rotation stays a hard finding. Pass `--disable synonym-rotation` to drop it. For a mechanical first pass over the structural rules, run `scripts/ste-lint.py` (stdin or file args, `--json` for structured output); it checks semicolons, sentence length, phrasal verbs, nominalization, marketing adjectives, synonym rotation, dangling-conjunction in supported list items, passive voice, and compound tenses, and by design never flags hedges or modality. `--baseline N` tolerates N hard violations (for adopting on existing docs); `--disable rule1,rule2` silences named rules.
-4. Rewrite each flagged sentence to fix the violation while preserving the original meaning exactly. If a rewrite would drop necessary precision (a safety condition, a scope qualifier, a number), keep the longer phrasing and flag it instead of silently simplifying.
-   - **Check modality before you commit to a rewrite.** Hedges ("may", "could", "sometimes", "is likely to") carry the author's confidence, and confidence is content. A shorter sentence that upgrades a hedge to a fact is not a simplification — it is a different claim. This is the most common way a well-intentioned STE rewrite goes wrong, because hedges are exactly what a length cap tempts you to cut.
-   - Never add a fact the source did not state. A rewrite that reads better because it supplies a cause, a frequency, or a mechanism has stopped being a rewrite.
-5. Output the rewritten text (see Output Format). Keep the mode choice and the rule analysis internal unless the user asked to see them.
-6. If the input already complies, say so — do not force changes onto compliant text.
+## 처리 과정
 
-## Output Format
+1. 모드를 고릅니다(엄격 또는 STE 문체). 사용자가 규칙 표를 요청했을 때만 모드를 밝힙니다. 출력 형식 참고.
+2. 입력 텍스트를 한 번 읽고 뜻을 파악합니다. 다시 쓰기 후에도 무엇을 말해야 하는지 이해하기 전에는 다시 쓰지 않습니다.
+3. 문장별로 확인합니다. 핵심 규칙 표와 검사 목록의 모든 위반을 표시합니다. STE 문체 모드에서는 어휘 규칙을 표시하되 강제하지 않습니다. 이 선택은 다시 쓰기에만 적용합니다. 린터에는 문체 모드가 없고 동의어 돌려쓰기는 별도 규칙입니다. `--disable synonym-rotation`으로 끌 수 있습니다. 구조 규칙을 기계적으로 먼저 확인하려면 `scripts/ste-lint-ko.py`를 실행합니다. 표준 입력이나 파일 인자를 받고 `--json`으로 구조화된 결과를 냅니다. 세미콜론, 문장 길이, 마케팅 형용사, 명사형, 번역투, 이중 피동, 동의어 돌려쓰기, 말투 혼용, 목록 끝의 접속사를 검사합니다. 피동, “~에 의해” 피동, 불명확한 지시어, 이중 부정, 현재완료적 표현, 긴 복합어, 약어, 의미가 구분되는 동의어 쌍은 참고로 표시합니다. 린터는 양상 표현을 설계상 절대 표시하지 않습니다. `--baseline N`은 기존 문서에 적용할 때 위반 N개까지 허용합니다. `--disable rule1,rule2`는 지정한 규칙을 끕니다. `--max-words 20`은 지시문 기준을 적용합니다.
+4. 표시한 문장을 다시 씁니다. 위반은 고치되 원래 뜻은 정확히 유지합니다. 짧게 바꾸면 안전 조건, 범위 한정, 숫자 같은 정확성이 사라지면 더 긴 표현을 유지하고 그 사실을 표시합니다.
+   - **다시 쓰기 전에 양상을 확인합니다.** “할 수 있다”, “가능성이 있다”, “추정된다”, “보인다”, “아마”, “~일 수 있다”는 작성자의 확신을 나타냅니다. 확신은 내용입니다. 헤지를 사실로 올려 바꾸는 짧은 문장은 단순화가 아니라 다른 주장이 됩니다. 길이 제한 때문에 가장 많이 하는 실수가 이것입니다.
+   - 원문에 없는 사실을 더하지 않습니다. 원인, 빈도, 메커니즘을 채워 넣으면 다시 쓰기가 아닙니다.
+   - 원문에 행위자가 없으면 행위자를 지어내지 않습니다. 이때는 피동을 그대로 둡니다.
+5. 수정한 텍스트를 출력합니다(출력 형식 참고). 사용자가 요청하지 않으면 모드 선택과 규칙 분석은 속으로만 유지합니다.
+6. 입력이 이미 규칙을 지키면 그렇다고 말합니다. 규칙을 지키는 텍스트를 억지로 고치지 않습니다.
 
-**Default: the rewritten text, and nothing else.** Most callers want a result they can paste straight into a tool description, an error string, or a prompt. Print the simplified text on its own. Do not add a preamble about this skill, a mode announcement, a violation count, a summary of what changed, a rule table, or a closing offer to explain further.
+## 출력 형식
 
-The one permitted addition: if step 4 kept a longer phrasing on purpose, add a single line after the text, prefixed `Kept as-is:`, naming the phrase and the precision that would have been lost. Omit the line when there is nothing to report.
+**기본: 수정한 텍스트만 출력합니다.** 대부분의 호출자는 도구 설명, 오류 문자열, 프롬프트에 바로 붙여 넣을 결과를 원합니다. 수정한 텍스트만 단독으로 출력합니다. 이 스킬에 대한 머리말, 모드 안내, 위반 개수, 변경 요약, 규칙 표, 추가 설명 제안을 덧붙이지 않습니다.
 
-**On request: the rule table.** When the user asks to see the reasoning — "show the diff", "which rules did it break", "explain the changes", "before/after" — output this table instead:
+허용되는 추가는 하나입니다. 4단계에서 정확성 때문에 더 긴 표현을 일부러 유지했다면 텍스트 뒤에 `유지:`로 시작하는 한 줄을 붙이고, 유지한 구절과 잃을 정확성을 적습니다. 보고할 내용이 없으면 이 줄을 생략합니다.
+
+**요청 시: 규칙 표.** 사용자가 이유를 묻거나(“변경 내용 보여 줘”, “어떤 규칙을 어겼지”, “설명해 줘”, “전후 비교”) 요청하면 대신 아래 표를 출력합니다.
 
 ```markdown
-| Rule violated | Original | Simplified |
+| 위반 규칙 | 원문 | 수정문 |
 |---|---|---|
-| Present perfect tense | "We have received your request." | "We received your request." |
-| Noun cluster (4+ words) | "the agent task queue priority handler" | "the handler that sets task-queue priority" |
+| 명사형 | “파일 검토를 수행한다.” | “파일을 검토한다.” |
+| 피동태 | “파일이 서버에 의해 삭제된다.” | “서버가 파일을 삭제한다.” |
 
-Mode: Strict. 7 violations found.
+모드: 엄격. 위반 7건.
 ```
 
-Follow the table with a one-line note on anything you deliberately did **not** simplify, and why (usually: simplifying would lose required precision).
+표 뒤에 일부러 단순화하지 않은 항목이 있으면 한 줄로 적고 이유를 밝힙니다(보통: 단순화하면 필요한 정확성이 사라짐).
 
-## Boundaries
+## 경계
 
-**Will:**
-- Rewrite ambiguous or dense English into short, single-meaning, active-voice sentences.
-- Return the rewritten text alone by default, and name the rules it applied when the user asks.
-- Preserve every fact, condition, and scope qualifier in the original.
-- Preserve the strength of every hedge, and add no claim the source did not make.
-- Suggest a one-line glossary entry for domain terms that must stay.
+**이 스킬은:**
+- 모호하거나 밀도 높은 한국어를 짧고, 한 가지 뜻으로 읽히고, 능동태인 문장으로 다시 씁니다.
+- 기본적으로 수정한 텍스트만 돌려주고, 사용자가 요청하면 적용한 규칙을 밝힙니다.
+- 원문의 모든 사실, 조건, 범위 한정을 보존합니다.
+- 모든 헤지의 강도를 보존하고, 원문에 없는 주장을 더하지 않습니다.
+- 유지해야 하는 분야 용어에는 한 줄 용어집 항목을 제안합니다.
 
-**Will not:**
-- Reproduce ASD's official ~900-word dictionary as if it were memorized verbatim — always treat the official download as the source of truth for exact approved wording.
-- Simplify creative, marketing, or persuasive copy where voice and nuance are the point.
-- Silently drop a safety condition, exception, or scope qualifier to shorten a sentence — it will flag the trade-off instead.
-- Convert "may have failed" into "failed", or "could be caused by X" into "X is the cause" — losing a hedge changes the claim.
-- Guarantee an aerospace/defense-grade STE-compliant document. This is a general-purpose clarity tool inspired by STE, not a certified STE authoring tool.
-- Make weak content true or useful. STE fixes the *form* of a text, not its substance. A hollow paragraph rewritten under these rules becomes a clean, short, well-punctuated hollow paragraph. If the text has nothing to say, no rewrite fixes that — say so instead of polishing it.
-- Shorten past the point of clarity. Cutting words is not the goal. Removing ambiguity is the goal. Past a certain point compression starts costing the reader time rather than saving it, so stop when the sentence is unambiguous, not when it is shortest.
+**이 스킬은 하지 않습니다:**
+- ASD의 공식 900단어 사전을 외운 것처럼 복제하지 않습니다. 정확한 승인 어휘가 필요하면 공식 다운로드를 기준으로 삼습니다.
+- 어조와 뉘앙스가 핵심인 창작·마케팅·설득 문구를 단순화하지 않습니다.
+- 문장을 줄이려고 안전 조건, 예외, 범위 한정을 몰래 지우지 않습니다. 그런 손실이 있으면 선택을 표시합니다.
+- “실패했을 수 있다”를 “실패했다”로 바꾸지 않고, “X 때문일 수 있다”를 “X가 원인이다”로 바꾸지 않습니다.
+- 공식 한국어 STE 표준이라고 주장하지 않습니다. 공식 한국어 STE 표준은 없습니다. 이 스킬은 STE 원칙에서 영감을 받은 일반적인 명료화 도구입니다.
+- 공식 항공우주·국방 등급의 STE 준수 문서를 보장하지 않습니다.
+- 약한 내용을 참이거나 유용하게 만들지 않습니다. STE는 텍스트의 *형식*을 고치지 내용을 고치지 않습니다. 속이 빈 문단은 규칙을 적용하면 짧고 깔끔하고 구두점이 맞는 빈 문단이 됩니다. 텍스트에 할 말이 없으면 다듬지 말고 그렇다고 말합니다.
+- 명료함을 넘을 정도로 줄이지 않습니다. 단어를 자르는 것이 목표가 아닙니다. 모호함을 없애는 것이 목표입니다. 어느 지점을 넘으면 압축이 독자의 시간을 오히려 늘리므로, 문장이 짧아질 때까지가 아니라 모호함이 없어질 때 멈춥니다.
 
-## Additional Resources
+## 추가 파일
 
-- **`references/writing-rules.md`** — fuller summary of the 9 rule sections and dictionary structure, with citations to the official standard and secondary sources.
-- **`examples/before-after.md`** — worked examples: rule illustrations, and agent-output examples built for this skill.
-- **`scripts/ste-lint.py`** — deterministic, stdlib-only linter for the structural rules, including dangling-conjunction in supported list items, plus a synonym-rotation check (one word, one meaning) scoped per file. Exit 1 when hard violations exceed `--baseline` (default 0); advisory findings (passive voice, compound tenses) never fail the run; `--disable` silences named rules. It never flags hedges or modality: those are content, not style, and `--selftest` asserts that "may have failed" passes clean.
+- **`references/writing-rules.md`** — ASD-STE100의 9개 규칙 절과 사전 구조의 자세한 요약, 공식 표준과 2차 출처 인용, 한국어 적응 설명.
+- **`examples/before-after.md`** — 규칙 예시와 이 스킬의 실제 사용 사례(도구 설명, 오류 메시지, 에이전트 간 지시, README)를 위한 예시.
+- **`examples/linter-edge-cases.md`** — 린터의 목록 끝 접속사 검사, 코드 펜스 무시, 블록 인용 펜스, 인라인 코드 마스킹을 확인하는 테스트 파일.
+- **`scripts/ste-lint-ko.py`** — 구조 규칙을 검사하는 결정적 린터. 파이썬 표준 라이브러리만 사용합니다. 위반이 `--baseline`(기본 0)을 넘으면 종료 코드 1을 냅니다. 참고 발견(피동, 현재완료적 표현 등)은 실행을 실패시키지 않습니다. `--disable`로 지정한 규칙을 끕니다. 헤지와 양상은 절대 표시하지 않습니다. `--selftest`는 “실패했을 수 있다” 같은 문장이 깨끗하게 통과하는지 확인합니다.

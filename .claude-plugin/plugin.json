@@ -1,8 +1,11 @@
 {
-  "name": "asd-ste100",
-  "description": "Rewrite ambiguous English into ASD-STE100 Simplified Technical English",
-  "version": "0.4.1",
-  "author": { "name": "danyuchn" },
-  "repository": "https://github.com/danyuchn/asd-ste100-skill",
-  "license": "MIT"
+  "name": "asd-ste100-ko",
+  "displayName": "ASD-STE100 한국어",
+  "version": "0.1.0",
+  "description": "ASD-STE100 원칙을 따라 모호한 한국어를 짧고 분명한 기술 한국어로 다시 쓰는 스킬",
+  "author": { "name": "ppzxc" },
+  "homepage": "https://github.com/ppzxc/asd-ste100-ko-skill",
+  "repository": "https://github.com/ppzxc/asd-ste100-ko-skill",
+  "license": "MIT",
+  "keywords": ["asd-ste100", "ste100", "simplified-technical-english", "korean", "technical-writing"]
 }

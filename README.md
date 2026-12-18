@@ -1,116 +1,156 @@
-# ASD-STE100 Skill — Simplified Technical English for Agent Output
+# asd-ste100-ko — 에이전트 출력을 위한 쉬운 기술 한국어
 
-A Claude Code skill that rewrites dense, ambiguous English into [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/) (STE) — the controlled-language standard the aerospace and defense industry built so aircraft maintenance instructions cannot be misread.
+> **이 저장소는 [github.com/danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill)의 포크입니다.** 원본 스킬을 한국어 기술 텍스트에 맞게 적응한 한국어판입니다.
 
-This skill repurposes that same discipline for a different reader: an **AI agent** parsing another agent's output, a tool description, an error message, or an inter-agent instruction, with no human in the loop to resolve ambiguity.
+[ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/)(STE)의 원칙을 한국어 기술 텍스트에 적용하는 Claude Code 스킬입니다. 길고 모호한 한국어를 짧고 분명한 한국어로 다시 씁니다.
 
-## Why STE, and Why for Agents
+원본은 영어 항공 정비 지시에 쓰던 통제 언어의 규율을 **AI 에이전트**가 읽는 출력에 맞게 바꾼 스킬입니다. 여기서는 같은 규율을 한국어에 맞게 옮겼습니다.
 
-STE exists because a misread instruction on an aircraft can kill people, and the intended readers were often not native English speakers with no author to call for clarification. The standard's fix: one meaning per word, active voice, simple tenses, one instruction per sentence, short sentences, no dropped words.
+> **ASD-STE100은 영어만 정의합니다.** 공식 한국어 STE 표준은 없습니다. 이 저장소의 한국어 규칙은 ASD-STE100의 원칙을 한국어에 맞게 바꾼 적응이며 ASD 표준이 아닙니다. 인증된 STE 문서가 필요하면 진짜 표준을 사용하십시오.
 
-An LLM agent parsing another agent's output is in a strikingly similar position — no back-channel, no way to ask "did you mean X or Y?" The same rules that keep a mechanic from misreading a torque spec keep a downstream agent from misreading a tool description or an inter-agent message.
+## 한국어 적응이 다른 점
 
-## Before / After
+한국어에는 영어에 없는 모호함의 원인이 있습니다. 이 포트는 영어 규칙을 그대로 번역하지 않고, 한국어에서 다르게 작동하는 부분은 한국어 규칙으로 바꿉니다.
 
-| Before | After |
+| 영어 규칙 | 한국어 규칙 |
 |---|---|
-| "This tool will attempt to synchronize state across the various backends that have been configured, and if a conflict is detected it may resolve it automatically depending on the strategy that has been set, or otherwise it will surface the conflict for manual review." | "The tool tries to synchronize state across the configured backends. If it finds a conflict, it reads the configured strategy. If the strategy allows automatic resolution, the tool may resolve the conflict without a user. If the tool does not resolve the conflict, it reports the conflict for manual review." |
-| "An error may have occurred while processing your request due to a possible mismatch in the expected data format, which could be caused by an outdated client version." | "Your request may have failed. The cause may be a data format that does not match what the server expects. An outdated client can cause this mismatch. Check your client version." |
+| 단어 20/25개 이하 | 어절 20/25개 이하. 어절은 공백으로 구분한 토큰이며, 한국어는 조사와 어미가 어절에 붙어 정보를 더 많이 담습니다. |
+| 명사 덩어리 3단어 이하 | 긴 복합어를 조사와 구로 풉니다. 예: “고압연료펌프입구밸브어셈블리” → “고압 연료 펌프 입구의 밸브 어셈블리”. 린터는 14글자 이상으로 붙여 쓴 한글 복합어를 참고로 표시합니다. |
+| 구동사 금지 | 번역투와 우회 동사구를 줄입니다(“~에 있어서”, “~을 통해”, “~로 인해”, “~와 관련하여”). |
+| 현재완료 금지 | 한국어에는 현재완료 활용형이 없습니다. “~해 왔다”, “~되어 왔다”는 현재 효력이 핵심일 때만 쓰고, 아니면 현재나 단순 과거로 씁니다. “~했을 수 있다” 같은 양상 표현은 유지합니다. |
+| 동사로 쓰기(규칙 3.7) | 명사형과 지원 동사(“분석을 진행한다” → “분석한다”), “~이 가능하다” → “~할 수 있다”, “~할 필요가 있다” → “~해야 한다”로 바꿉니다. 가능성과 의무의 강도는 보존합니다. |
+| 피동 제한 | 능동태를 우선하고, “처리되어진다”, “보여진다” 같은 이중 피동을 피합니다. 행위자를 알면 밝히고, 모르면 피동을 유지합니다. |
+| 명확한 지시 | “해당”, “상기”, “전술한”, “이것”, “그것” 대신 파일 이름이나 항목 이름을 씁니다. |
+| 일관된 어휘 | 한 개념에 한 단어를 씁니다(예: “사용자”와 “유저”를 섞지 않음). 한 문서에는 한 말투만 씁니다(격식체(합니다·하십시오), 해요체, 한다체 중 하나). |
+| 헤지 보존 | 가능성·추정 표현(“~할 수 있다”, “가능성이 있다”, “추정된다”, “보인다”, “아마”, “~일 수 있다”)을 절대 지우거나 사실로 바꾸지 않습니다. |
 
-More examples, including illustrations of the official STE rules themselves, in [`examples/before-after.md`](examples/before-after.md).
+## 전/후 예시
 
-## What This Skill Does
+| 전 | 후 |
+|---|---|
+| 이 도구는 설정된 여러 백엔드 사이에서 상태 동기화를 시도하며, 충돌이 감지되면 설정된 전략에 따라 자동으로 해결할 수 있고, 그렇지 않으면 수동 검토를 위해 충돌을 표시합니다. | 이 도구는 설정된 백엔드 사이에서 상태를 동기화하려고 시도합니다. 충돌을 찾으면 설정된 전략을 읽습니다. 전략이 자동 해결을 허용하면 도구가 사용자 없이 충돌을 해결할 수 있습니다. 도구가 충돌을 해결하지 못하면 수동 검토를 위해 충돌을 보고합니다. |
+| 예상 데이터 형식이 일치하지 않아 요청을 처리하는 중에 오류가 발생했을 수 있으며, 오래된 클라이언트 버전이 원인일 수 있습니다. | 요청에 실패했을 수 있습니다. 원인은 서버가 기대하는 데이터 형식과 다른 형식일 수 있습니다. 오래된 클라이언트가 이 불일치를 일으킬 수 있습니다. 클라이언트 버전을 확인하십시오. |
 
-1. Picks a mode. **Strict** covers procedures, error messages, and tool descriptions. **STE-flavored** covers READMEs, PR descriptions, and explanatory prose. STE-flavored keeps the sentence discipline but not the fixed-vocabulary lockdown.
-2. Reads the input English text for meaning.
-3. Flags every rule violation sentence-by-sentence: ambiguous word choice, present-perfect/complex tense, passive voice with an unclear actor, multi-instruction sentences, oversized noun clusters, dropped words, sentences over length, phrasal verbs, nominalized actions, semicolons, hedge stacks, and marketing adjectives.
-4. Rewrites each flagged sentence — without dropping any fact, condition, or scope qualifier from the original. If a shorter phrasing would lose required precision, it keeps the longer phrasing and flags the trade-off instead of silently simplifying.
-5. Outputs the rewritten text on its own — no preamble, no mode announcement, no change summary — plus a one-line `Kept as-is:` note when it deliberately left something unsimplified.
+규칙 자체를 설명하는 예시와 실제 사용 사례는 [`examples/before-after.md`](examples/before-after.md)에 더 있습니다.
 
-Ask for the reasoning ("show the diff", "which rules did it break") and it outputs a before/after table naming each rule instead.
+## 스킬이 하는 일
 
-The structural rules it checks are mechanical — you can point at the word or punctuation mark that breaks each one. The rules that depend on ASD's dictionary are flagged as advisory rather than enforced, and the rules that need taste are left to you.
+1. 모드를 고릅니다. **엄격(Strict)** 은 절차서, 오류 메시지, 도구 설명에 씁니다. **STE 문체(STE-flavored)** 는 README, PR 설명, 설명문에 씁니다. STE 문체는 문장 규율은 유지하되 고정 어휘 잠금은 풉니다.
+2. 입력 한국어를 읽고 뜻을 파악합니다.
+3. 문장별로 모든 규칙 위반을 표시합니다. 모호한 단어, 명사형, 지원 동사, 번역투, 피동과 이중 피동을 확인합니다. 한 문장에 지시가 여러 개인지, 긴 복합어나 생략, 긴 문장이 있는지도 확인합니다. 불명확한 지시어, 말투 혼용, 마케팅 형용사, 세미콜론, 동의어 돌려쓰기도 확인합니다.
+4. 표시한 문장을 다시 씁니다. 원문의 사실, 조건, 범위 한정은 하나도 버리지 않습니다. 더 짧게 쓰면 필요한 정확성이 사라지면 더 긴 표현을 유지하고 그 손실을 표시합니다.
+5. 다시 쓴 텍스트만 출력합니다. 머리말, 모드 안내, 변경 요약은 붙이지 않습니다. 정확성 때문에 일부러 유지한 구절이 있으면 `유지:` 한 줄만 덧붙입니다.
 
-The linter checks structural patterns only. It does not compare an original text with a rewrite, verify that requirement strength stayed the same, or prove that the rewrite preserved meaning. A zero-violation result means that the configured structural checks found no problems.
+변경 이유를 요청하면(“변경 내용 보여 줘”, “어떤 규칙을 어겼지”) 규칙 이름을 붙인 전/후 표로 출력합니다.
 
-The deterministic linter checks semicolons, a short list of soft phrasal verbs (spin up, reach out, dive into, kick off, circle back, touch base), nominalizations, marketing adjectives, passive voice, present-perfect forms (including irregular participles such as "has run"), long sentences, synonym rotation, and dangling conjunctions in supported list items. It does not check noun-cluster length (that needs part-of-speech tagging) and it does not know phrasal verbs outside its list, so "take off the panel" passes. It never flags hedges or modality.
+구조 규칙은 기계적으로 확인할 수 있습니다. 위반한 단어나 문장 부호를 지목할 수 있기 때문입니다. 문맥 판단이 필요한 구조 규칙은 강제하지 않고 참고로 표시합니다. ASD 사전은 린터에 구현하지 않았습니다. 감각이 필요한 규칙은 사용자에게 남겨 둡니다.
 
-For the sentence-length check, a word is a whitespace-separated token with at least one letter or digit. Inline code in single backticks, list markers, blockquote markers, and bare punctuation such as a spaced em dash are not words.
+린터는 구조 패턴만 확인합니다. 원문과 수정문을 비교하지 않고, 요구 조건의 강도가 유지됐는지 확인하지 않으며, 뜻이 보존됐다고 증명하지 않습니다. 위반이 0개라는 결과는 설정된 구조 검사에서 문제를 찾지 못했다는 뜻일 뿐입니다.
 
-The repo's own prose does not lint clean: the rule tables quote the patterns they forbid, and some sentences run long. Lint it with `python scripts/ste-lint.py --baseline 36 SKILL.md` and read the findings as examples, not defects.
+결정적 린터는 세미콜론, 문장 길이, 마케팅 형용사, 명사형, 번역투, 이중 피동, 동의어 돌려쓰기(일부 쌍), 말투 혼용, 지원되는 목록 항목의 끝 접속사를 검사합니다. 피동, “~에 의해” 피동, 불명확한 지시어, 이중 부정, 현재완료적 표현, 긴 복합어, 약어, 의미가 구분되는 동의어 쌍은 참고로 표시합니다. 명사 덩어리의 길이는 형태소 분석이 필요하므로 검사하지 않습니다. 목록에 없는 번역투도 잡지 않습니다. 헤지와 양상은 절대 표시하지 않습니다.
 
-The dangling-conjunction rule checks list markers at the start of a line with zero to three leading spaces and ASCII spaces after the marker. It supports unordered markers `-`, `*`, and `+`, and ordered numeric markers that end in `.` or `)`, such as `1.` or `1)`. It checks indented continuation lines up to the final meaningful line. It does not parse list syntax inside blockquotes, lazy continuation, or full nested-list semantics. A standalone line with four or more leading spaces is not treated as a list marker. Within an active list item, indentation at the computed content column is treated as continuation text. Fence detection follows CommonMark for blockquotes and for the fence itself. A fence opens on three or more backticks or tildes, also inside a blockquote. It closes on a run of the same character that is at least as long and has only spaces or tabs after it. A fence in a blockquote closes when the quote ends. In an HTML block, a `>` line is text and opens no fence. An HTML block starts on a block tag such as `<div>`, or on one complete tag alone on its line that does not continue a paragraph. Inline HTML such as `<span>` in a line of text starts no HTML block. In the main pass, no fence opens in an HTML block, at any quote depth. An HTML block can also sit in a blockquote, and it ends when its quote ends. The dangling-conjunction pass also tracks HTML blocks, in a list item and on the line of a list marker too. In an HTML block, no fence opens. A line with less indent than the item ends the item and the HTML block in it. On GitHub, a `<pre>` block holds code, and a comment or a `<?`, `<!X` or CDATA block holds hidden text. If such a block spans several lines, its lines before the last line are no item text, and no list item starts there. An open comment in a list item hides the text up to `-->`, also over the next items, and the text after `-->` joins the item. GitHub does the same. Outside list items, no list item starts in any HTML block. In a list item, the text of another HTML block, such as a `<div>` block, is item text with its tags. GitHub also shows the text of a `<script>`, `<style>` or `<textarea>` block, because it escapes these tags. A list marker there starts an item, and the block goes on in that item, so a fence line in it is still text. This pass does not track an HTML block in a blockquote. The main pass accepts a fence at any indent. It also accepts a closing fence up to three columns deeper than the opening fence, also at the top level. The main pass detects a fence on the line of a list marker. The marker has at most three leading spaces, and a space or a tab follows it. The closing line closes that fence. The main pass then reads the text after the fence. The dangling-conjunction pass detects such a fence, also after a tab. It also detects a fence in an empty item. Such a fence ends when the item ends. After a fence on a marker line, later fences in list items also end when their items end. Before that, a fence in a list item can go on after the item ends.
+문장 길이 검사에서 단어는 한국어·영문·숫자를 하나 이상 포함한 공백 구분 토큰입니다. 백틱으로 감싼 인라인 코드, 목록 표시, 블록 인용 표시, 띄어 쓴 줄표 같은 문장 부호는 세지 않습니다.
 
-The intentionally invalid examples/linter-edge-cases.md file demonstrates incomplete Markdown list items. Run python scripts/ste-lint.py examples/linter-edge-cases.md to confirm that the linter reports the two expected findings. The file is a test fixture and should not be used as compliant STE prose.
+`SKILL.md`, `README.md`, `references/writing-rules.md`는 위반 0개로 통과합니다. 참고 발견은 본문의 피동 표현 등에서 나올 수 있습니다. `python3 scripts/ste-lint-ko.py SKILL.md README.md references/writing-rules.md`로 확인하십시오. 규칙 표의 인용 예시는 언급으로 마스킹하므로 그 안의 금지 패턴은 검사하지 않습니다.
 
-It does **not** reproduce ASD's official ~900-word approved dictionary. The standard is free to obtain but not free to redistribute: Issue 9 permits reproduction only with ASD's written authority, or by eight listed categories of organisation that this project does not belong to. This skill applies the underlying *principle* (plainest available word, used the same way every time) rather than checking against a fixed word list. For certified STE-compliant documentation, use the real standard.
+린터는 굽은 인용 부호(“…”, ‘…’), 낫표(「…」, 『…』), «…» 인용 부호, 곧은 큰따옴표 안의 예시를 언급으로 보고 검사하지 않습니다. 블록 인용, 중첩 목록, 표, 코드 펜스, 블록 인용 코드 펜스, 프런트 매터를 처리합니다. HTML 블록과 완전한 CommonMark 문법 전체를 해석하지는 않습니다.
 
-Full rule summary and citations: [`references/writing-rules.md`](references/writing-rules.md).
+ASD의 공식 약 900단어 승인 사전은 **복제하지 않습니다**. 표준은 무료로 받을 수 있지만 재배포는 무료가 아닙니다. Issue 9는 ASD의 서면 승인이 있거나 여덟 범주의 조직에만 복제를 허용하며, 이 프로젝트는 그 범주에 속하지 않습니다. 이 스킬은 기본 *원칙*(가장 평이한 단어를 고르고 같은 방식으로 씁니다)을 적용하고 고정 단어 목록과 대조하지는 않습니다. 인증된 STE 준수 문서가 필요하면 실제 표준을 사용하십시오.
 
-## Installation
+전체 규칙 요약과 출처는 [`references/writing-rules.md`](references/writing-rules.md)에 있습니다.
 
-### Quick Install (npx skills)
+## 설치
 
-The fastest way to install this skill is the [skills CLI](https://skills.sh/) — no clone, no path setup. Run it from your project root:
+### 빠른 설치(npx skills)
+
+[skills CLI](https://skills.sh/)로 저장소를 복제하지 않고 설치할 수 있습니다. 프로젝트 루트에서 실행하십시오.
 
 ```bash
-npx skills add danyuchn/asd-ste100-skill
+npx skills add ppzxc/asd-ste100-ko-skill
 ```
 
-This pulls the skill from the GitHub repo and installs it for the current project. The CLI sends anonymous install telemetry (skill name and timestamp, no personal or device information) to help rank skills on the skills.sh leaderboard. Set `DISABLE_TELEMETRY=1` to opt out.
+이 명령은 GitHub 저장소에서 스킬을 받아 현재 프로젝트에 설치합니다. CLI는 익명 설치 텔레메트리(스킬 이름과 시각, 개인 정보나 기기 정보 없음)를 skills.sh 순위에 보냅니다. 끄려면 `DISABLE_TELEMETRY=1`을 설정하십시오.
 
-Update later with `npx skills update`.
+나중에 `npx skills update`로 업데이트할 수 있습니다.
 
-### Clone
+### 복제
 
 ```bash
-git clone https://github.com/danyuchn/asd-ste100-skill ~/.claude/skills/asd-ste100
+git clone https://github.com/ppzxc/asd-ste100-ko-skill ~/.claude/skills/asd-ste100-ko
 ```
 
-This clones the repo into `~/.claude/skills/`, making the skill available in every Claude Code project. Best for contributors and anyone who wants a live checkout that updates with `git pull`.
+이 명령은 저장소를 `~/.claude/skills/`에 복제해 모든 Claude Code 프로젝트에서 스킬을 쓸 수 있게 합니다. 기여자나 `git pull`로 최신 상태를 유지하려는 사람에게 적합합니다.
 
-## Usage
+### Claude Code 플러그인
 
-Trigger with a request to simplify or clarify English text:
-
-```
-Disambiguate this tool description
-Rewrite this error message so an agent can't misparse it
-Apply ASD-STE100 to this instruction
+```bash
+claude plugin install asd-ste100-ko --marketplace ppzxc/asd-ste100-ko-skill
 ```
 
-Or paste text and ask Claude to "disambiguate this" / "apply STE100 to this" / "reduce ambiguity in this output."
+이 명령은 마켓플레이스를 추가하고 `asd-ste100-ko` 스킬을 설치합니다. Claude Code 2.1.292 이상에서 한 번에 설치합니다. 그보다 오래된 버전에서는 `claude plugin marketplace add ppzxc/asd-ste100-ko-skill`을 먼저 실행한 뒤 `claude plugin install asd-ste100-ko@asd-ste100-ko-skill`을 실행하십시오.
 
-You get the rewritten text back and nothing else. To see which rules were applied, add "show the diff" or "explain the changes" to the request.
+## 사용법
 
-## Scope
+한국어 텍스트를 단순하게 하거나 명확하게 해 달라고 요청해 실행합니다.
 
-Built for: agent-to-agent messages, tool/function descriptions, error messages, system prompts, inter-agent instructions — any English text a machine or non-native reader has to parse without a human to ask.
+```text
+이 도구 설명을 명확하게 다시 써 줘
+이 오류 메시지를 에이전트가 잘못 읽지 않게 고쳐 줘
+이 지시에 ASD-STE100 원칙을 적용해 줘
+번역투를 없애고 짧게 다시 써 줘
+```
 
-Not built for: creative writing, marketing copy, or anything where voice and nuance are the point — STE is deliberately flat and literal by design.
+또는 텍스트를 붙여 넣고 “이걸 명확하게 해 줘”, “STE100을 적용해 줘”, “이 출력의 모호함을 줄여 줘”라고 말해도 됩니다.
 
-One limit worth stating up front: this fixes the form of a text, not its substance. A paragraph with nothing to say comes out short, clean, and still empty.
+결과로 수정한 텍스트만 받습니다. 어떤 규칙을 적용했는지 보려면 “변경 내용 보여 줘”나 “설명해 줘”를 덧붙이십시오.
 
-## Other Languages
+## 범위
 
-- **German:** [paulschell/asd-ste100-german-skill](https://github.com/paulschell/asd-ste100-german-skill) adapts this skill for German technical text. It includes a German linter. ASD-STE100 defines English only, so the German rules are an adaptation, not an official standard.
-- **Hebrew:** [g4lb/asd-ste100-hebrew-skill](https://github.com/g4lb/asd-ste100-hebrew-skill) is a Hebrew port of this skill. It includes a Hebrew linter. ASD-STE100 defines English only, so the Hebrew rules are an adaptation, not an official standard.
-- **Indonesian:** [jshsinaga/asd-ste100-indonesian-skill](https://github.com/jshsinaga/asd-ste100-indonesian-skill) adapts this skill for Indonesian technical text. Its Indonesian rules are an adaptation, not an official ASD-STE100 standard.
-- **Russian:** [erwinete/asd-ste100-ru](https://github.com/erwinete/asd-ste100-ru) adapts this skill for Russian technical text. It includes a Russian linter. ASD-STE100 defines English only, so the Russian rules are an adaptation, not an official standard.
-- **Vietnamese:** [anvyxhq/asd-ste100-multilingual](https://github.com/anvyxhq/asd-ste100-multilingual) adapts this skill for Vietnamese technical text and adds a framework for more languages. It includes Vietnamese rules in the linter. ASD-STE100 defines English only, so the Vietnamese rules are an adaptation, not an official standard.
+**적합한 대상:** 에이전트 간 메시지, 도구·함수 설명, 오류 메시지, 시스템 프롬프트, 에이전트 간 지시, 사람이 되물을 수 없는 한국어 텍스트.
 
-## Related Tools
+**적합하지 않은 대상:** 창작 글, 마케팅 문구, 어조와 뉘앙스가 핵심인 글. STE는 의도적으로 평평하고 직설적입니다.
 
-- [meiluosi/rewrite-fidelity-skill](https://github.com/meiluosi/rewrite-fidelity-skill) compares the original text with the rewrite. It flags changes in meaning and modality. It uses pattern matching, so check each flag yourself.
+처음부터 밝혀 둘 한계가 있습니다. 이 스킬은 텍스트의 형식을 고치지 내용을 고치지 않습니다. 할 말이 없는 문단은 짧고 깔끔하지만 여전히 비어 있습니다.
 
-## Sources
+## 린터
 
-- [ASD-STE100 official site](https://www.asd-ste100.org/)
+`scripts/ste-lint-ko.py`는 구조 규칙을 검사합니다. 파이썬 표준 라이브러리만 사용합니다.
+
+```bash
+python3 scripts/ste-lint-ko.py --selftest
+python3 scripts/ste-lint-ko.py SKILL.md
+printf '%s\n' '파일 검토를 수행한다.' | python3 scripts/ste-lint-ko.py
+python3 scripts/ste-lint-ko.py --json --baseline 3 --disable passive-voice FILE
+python3 scripts/ste-lint-ko.py --max-words 20 지시문.md   # 지시문 기준
+```
+
+위반(advisory-free) 규칙은 기본 0개를 기준으로 실행을 실패시킵니다. 참고(advisory) 발견은 종료 코드를 바꾸지 않습니다. `--disable`로 규칙을 끌 수 있고 `--json`으로 구조화된 결과를 받습니다.
+
+경계 사례는 [`examples/linter-edge-cases.md`](examples/linter-edge-cases.md)에 있습니다. 이 파일은 의도적인 위반 두 개를 만들어 린터를 시험합니다.
+
+## 다른 언어
+
+원본 저장소의 다른 언어 포트입니다. 모두 ASD-STE100이 영어만 정의한다는 점을 밝히고 각 언어에 맞게 적응합니다.
+
+- **독일어:** [paulschell/asd-ste100-german-skill](https://github.com/paulschell/asd-ste100-german-skill)
+- **히브리어:** [g4lb/asd-ste100-hebrew-skill](https://github.com/g4lb/asd-ste100-hebrew-skill)
+- **인도네시아어:** [jshsinaga/asd-ste100-indonesian-skill](https://github.com/jshsinaga/asd-ste100-indonesian-skill)
+- **러시아어:** [erwinete/asd-ste100-ru](https://github.com/erwinete/asd-ste100-ru)
+- **베트남어:** [anvyxhq/asd-ste100-multilingual](https://github.com/anvyxhq/asd-ste100-multilingual)
+
+## 관련 도구
+
+- [meiluosi/rewrite-fidelity-skill](https://github.com/meiluosi/rewrite-fidelity-skill) — 원문과 수정문을 비교합니다. 뜻과 양상의 변화를 표시합니다. 패턴 매칭을 쓰므로 표시된 항목은 직접 확인하십시오.
+
+## 출처
+
+- [ASD-STE100 공식 사이트](https://www.asd-ste100.org/)
 - [ASD-STE100 — About STE](https://www.asd-ste100.org/about_STE.html)
 - [ASD Europe — Simplified Technical English](https://www.asd-europe.org/standards-specifications/simplified-technical-english/)
 - [Simplified Technical English — Wikipedia](https://en.wikipedia.org/wiki/Simplified_Technical_English)
 - [TechScribe — ASD-STE100 Simplified Technical English](https://www.techscribe.co.uk/techw/asd-simplified-technical-english.htm)
+- [원본 스킬 danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill)
 
-## License
+## 라이선스
 
-MIT — see [LICENSE](LICENSE).
+MIT — [LICENSE](LICENSE) 참고. 원본 저작권은 Dustin Yuchen Teng에게 있습니다.

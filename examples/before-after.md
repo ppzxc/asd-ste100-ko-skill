@@ -1,94 +1,97 @@
-# Before / After Examples
+# 전/후 예시
 
-## Part 1 — Rule illustrations
+## 1부 — 규칙 예시
 
-These illustrate real ASD-STE100 rules, drawn from public secondary sources (see `references/writing-rules.md`). They are paraphrased illustrations of the rule, not quotes from the standard itself.
+ASD-STE100의 실제 규칙을 공개 2차 출처로 설명합니다(출처는 `references/writing-rules.md` 참고). 표준 자체를 인용한 것이 아니라 규칙을 바꿔 쓴 예시입니다. 한국어 문장은 같은 원칙을 한국어에 적용한 예시입니다.
 
-| Rule | Before | After | Why |
+| 규칙 | 전 | 후 | 이유 |
 |---|---|---|---|
-| One meaning per word | "Verify the system." / "Check the connections." / "Confirm receipt." | "Make sure the system is correct." / "Make sure the connections are correct." / "Make sure that the receipt arrived." | Three near-synonyms force the reader to guess whether they mean the same action. |
-| One part of speech per word | "Oil the valve." | "Apply oil to the valve." | If "oil" is approved only as a noun, using it as a verb breaks the one-word-one-role guarantee. |
-| Precise verb meaning | "Follow the safety instructions." | "Obey the safety instructions." | "Follow" can mean "come after" or "obey" — STE picks the unambiguous one. |
-| Simple tense only | "We have received the technical reports from HQ." | "We received the technical reports from HQ." | Present perfect adds a second parse ("received, and still relevant now?") that simple past avoids. |
-| Verb, not noun | "Perform an inspection of the filter." | "Inspect the filter." | The noun form hides the action and adds a filler verb that carries no meaning. |
-| No phrasal verbs | "Take off the access panel." | "Remove the access panel." | "Take off" also means "depart" and "deduct" — the two words together do not predict the meaning. |
+| 한 단어에 한 뜻 | “시스템을 검증한다.” / “연결을 확인한다.” / “접수를 점검한다.” | “시스템이 올바른지 확인한다.” / “연결이 올바른지 확인한다.” / “접수가 도착했는지 확인한다.” | 뜻이 거의 같은 동의어 세 개가 독자에게 같은 동작인지 추측하게 만듭니다. |
+| 동사로 쓰기 | “필터에 대한 검사를 수행한다.” | “필터를 검사한다.” | 명사형은 동작을 숨기고 뜻이 없는 지원 동사를 더합니다. |
+| 명확한 동사 뜻 | “안전 지시를 따른다.” | “안전 지시를 지킨다.” | “따르다”는 “뒤에 오다”와 “지키다”로 둘 다 읽힙니다. STE는 모호하지 않은 쪽을 고릅니다. |
+| 단순 시제 | “우리는 본사에서 기술 보고서를 받아 왔다.” | “우리는 본사에서 기술 보고서를 받았다.” | 현재완료적 표현은 “받았고 지금도 유효한가?”라는 두 번째 해석을 만듭니다. 단순 과거는 이 해석을 막습니다. |
+| 능동태 | “패널이 제거된다.” | “작업자가 패널을 제거한다.” | 행위자가 알려져 있으면 능동태가 누가 하는지 분명히 합니다. |
+| 한 문장에 지시 하나 | “파일을 열고 3행을 읽은 다음 값이 일치하는지 확인한다.” | “파일을 연다. 3행을 읽는다. 값이 일치하는지 확인한다.” | 한 문장에 지시가 셋이나 있습니다. 독자나 에이전트가 중간 단계를 놓칠 수 있습니다. |
+| 세미콜론 금지 | “설정을 저장한다; 서비스를 재시작한다.” | “설정을 저장한다. 서비스를 재시작한다.” | ASD-STE100 규칙 8.1은 세미콜론을 전혀 허용하지 않습니다. |
+| 이중 피동 피하기 | “파일이 처리되어진다.” | “파일이 처리된다.” | “되어지다”는 피동을 두 번 겹칩니다. 행위자를 모를 때는 단일 피동을 씁니다. |
 
-## Part 2 — Applied to Agent Output
+## 2부 — 에이전트 출력에 적용
 
-These are original examples built for this skill's actual use case: rewriting AI agent output so another agent, a translation layer, or a non-native reader can parse it without ambiguity. They are illustrations, not quotes from any real system.
+이 예시는 이 스킬의 실제 사용 사례를 위해 만들었습니다. AI 에이전트 출력을 다른 에이전트, 번역 계층, 또는 비원어민 독자가 사람의 도움 없이 파싱할 수 있게 다시 쓰는 예시입니다. 실제 시스템의 인용이 아닙니다.
 
-Word counts below are whitespace-separated tokens (`text.split()`), punctuation not counted separately. A different tokenizer will produce a different number.
+아래 어절 수는 공백으로 구분한 토큰(`text.split()`)을 셉니다. 문장 부호는 따로 세지 않습니다. 다른 토크나이저는 다른 수를 낼 수 있습니다.
 
-### Example A — Tool description
+### 예시 A — 도구 설명
 
-**Before:**
-> This tool will attempt to synchronize state across the various backends that have been configured, and if a conflict is detected it may resolve it automatically depending on the strategy that has been set, or otherwise it will surface the conflict for manual review.
+**전:**
+> 이 도구는 설정된 여러 백엔드 사이에서 상태 동기화를 시도하며, 충돌이 감지되면 설정된 전략에 따라 자동으로 해결할 수 있고, 그렇지 않으면 수동 검토를 위해 충돌을 표시합니다.
 
-**Violations flagged:**
-- Two instructions in one sentence (sync + resolve/surface).
-- Present perfect in the relative clauses ("have been configured", "has been set").
-- 44 words, far over the 25-word descriptive cap.
+**표시된 위반:**
+- 한 문장에 지시와 조건이 여러 개 있습니다(동기화, 해결, 표시).
+- 명사형과 번역투가 겹칩니다(“상태 동기화를 시도”, “수동 검토를 위해”).
+- 원문은 25어절로 설명문 기준 25어절 이내입니다. 길이 위반은 없습니다.
 
-Note what is *not* flagged: "will attempt to" and "may resolve". Those are hedges, not violations. The tool is not promised to succeed, and the rewrite must not promise it either.
+**표시하지 않은 것:** “시도합니다”와 “해결할 수 있습니다”. 이것은 헤지이며 위반이 아닙니다. 도구가 성공한다고 약속하지 않고, 다시 쓴 문장도 약속하면 안 됩니다.
 
-**After:**
-> The tool tries to synchronize state across the configured backends. If it finds a conflict, it reads the configured strategy. If the strategy allows automatic resolution, the tool may resolve the conflict without a user. If the tool does not resolve the conflict, it reports the conflict for manual review.
+**후:**
+> 이 도구는 설정된 백엔드 사이에서 상태를 동기화하려고 시도합니다. 충돌을 찾으면 설정된 전략을 읽습니다. 전략이 자동 해결을 허용하면 도구가 사용자 없이 충돌을 해결할 수 있습니다. 도구가 충돌을 해결하지 못하면 수동 검토를 위해 충돌을 보고합니다.
 
-The last sentence branches on whether the conflict was resolved, not on what the strategy allows. That is what "or otherwise" meant in the original: the fallback covers a permitted resolution that still did not happen.
+마지막 문장은 “그렇지 않으면”이 가리키던 갈래를 분명히 합니다. 전략이 자동 해결을 허용했지만 실제로 해결되지 않은 경우를 다룹니다. 이는 원문의 “그렇지 않으면”이 뜻하던 범위를 보존합니다.
 
-### Example B — Error message
+### 예시 B — 오류 메시지
 
-**Before:**
-> An error may have occurred while processing your request due to a possible mismatch in the expected data format, which could be caused by an outdated client version.
+**전:**
+> 예상 데이터 형식이 일치하지 않아 요청을 처리하는 중에 오류가 발생했을 수 있으며, 오래된 클라이언트 버전이 원인일 수 있습니다.
 
-**Violations flagged:**
-- One sentence carrying three separate claims (an error occurred, a format mismatch, a client version).
-- 28 words, over the descriptive cap.
+**표시된 위반:**
+- 한 문장에 주장이 여러 개 있습니다(오류 가능성, 형식 불일치, 클라이언트 버전).
+- 원문은 18어절로 설명문 기준 25어절 이내입니다. 길이 위반은 없습니다.
 
-Not flagged: "may have occurred" and "could be caused by". The message is written by a system that does not know what went wrong. Both hedges are accurate reporting of that ignorance.
+**표시하지 않은 것:** “발생했을 수 있으며”와 “원인일 수 있습니다”. 메시지를 쓴 시스템은 무엇이 잘못됐는지 모릅니다. 두 헤지 모두 그 무지를 정확히 보고합니다.
 
-**After:**
-> Your request may have failed. The cause may be a data format that does not match what the server expects. An outdated client can cause this mismatch. Check your client version.
+**후:**
+> 요청에 실패했을 수 있습니다. 원인은 서버가 기대하는 데이터 형식과 다른 형식일 수 있습니다. 오래된 클라이언트가 이 불일치를 일으킬 수 있습니다. 클라이언트 버전을 확인하십시오.
 
-**This example is the reason the modality rule exists.** An earlier version of this file rewrote the first sentence as "The request failed", and the third as "an outdated client **is the most common cause**". Both read better. Both are wrong: the first asserts a failure the system only suspects, and the second invents a frequency claim that appears nowhere in the input. A rewrite that supplies a cause, a frequency, or a mechanism has stopped being a rewrite.
+**이 예시가 양상 규칙이 존재하는 이유입니다.** 원본 문서의 이전 판은 첫 문장을 “요청에 실패했습니다”로, 세 번째 문장을 “오래된 클라이언트가 가장 흔한 원인입니다”로 고쳤습니다. 둘 다 더 자연스럽게 읽힙니다. 그러나 둘 다 틀렸습니다. 첫 문장은 시스템이 의심만 하는 실패를 단정했고, 두 번째 문장은 원문에 없는 빈도 주장을 만들어 냈습니다. 원인, 빈도, 메커니즘을 채워 넣은 다시 쓰기는 더 이상 다시 쓰기가 아닙니다.
 
-Note also that "may have failed" keeps a compound verb form that the simple-tense rule would otherwise remove. **When the tense rule and the modality rule conflict, modality wins** — dropping the auxiliary here would delete the uncertainty along with the tense.
+또한 “실패했을 수 있습니다”는 단순 시제 규칙이 없애려 할 연결 표현을 유지합니다. **시제 규칙과 양상 규칙이 부딪히면 양상이 이깁니다.** 여기서 “-을 수 있다” 구문을 빼면 불확실성이 시제와 함께 사라집니다.
 
-### Example C — Inter-agent instruction
+### 예시 C — 에이전트 간 지시
 
-**Before:**
-> Once the upstream job has completed and assuming no errors were raised, the downstream agent should proceed to consume the output artifact, though it is worth noting that partial artifacts are sometimes produced under timeout conditions.
+**전:**
+> 업스트림 작업이 완료되고 오류가 발생하지 않았다고 가정하면, 다운스트림 에이전트는 출력 아티팩트 소비를 진행해야 하며, 타임아웃 상황에서는 부분 아티팩트가 생성될 수 있다는 점에 유의해야 합니다.
 
-**Violations flagged:**
-- Present perfect ("has completed") and subordinate-clause stacking ("assuming...", "though it is worth noting...").
-- One sentence, three separate facts (completion condition, next action, edge-case warning).
-- 36 words, over the 20-word instruction cap.
+**표시된 위반:**
+- 연결 어미와 수식절이 쌓였습니다(“~하고 ~했다고 가정하면”, “~해야 하며”, “~있다는 점에 유의해야”).
+- 명사형과 번역투가 있습니다(“소비를 진행”, “~라는 점에”).
+- 한 문장에 사실이 세 개 있습니다(완료 조건, 다음 동작, 예외 경고).
+- 24어절로 지시문 기준 20어절을 초과합니다.
 
-**After:**
-> Wait for the upstream job to finish with no errors. Then read the output artifact. Warning: a timeout can produce a partial artifact. Check that the artifact is complete before you use it.
+**후:**
+> 업스트림 작업이 오류 없이 끝날 때까지 기다리십시오. 그런 다음 출력 아티팩트를 읽으십시오. 경고: 타임아웃이 발생하면 일부 아티팩트만 생성될 수 있습니다. 사용하기 전에 아티팩트가 완전한지 확인하십시오.
 
-Two deliberate calls worth stating rather than hiding:
-- "should proceed to consume" became the imperative "read". STE permits this for instructions, where a recommendation addressed to the executing agent is a command. Do not make the same move in descriptive text.
-- The final sentence is **new**. The original warned about partial artifacts without saying what to do about it. Adding the check makes the warning actionable, but it is added content, so it is called out here rather than passed off as a rewrite. If the source's silence was deliberate, drop the sentence.
+의도적으로 밝혀 둘 선택이 두 가지 있습니다.
+- “소비를 진행해야 하며”를 명령형 “읽으십시오”로 바꿨습니다. STE는 실행 에이전트에게 하는 권고를 명령으로 쓰는 것을 허용합니다. 설명문에서는 같은 변경을 하지 마십시오.
+- 마지막 문장은 **새 내용**입니다. 원문은 부분 아티팩트를 경고했지만 무엇을 하라고 말하지 않았습니다. 확인 단계를 넣으면 경고가 실행 가능해지지만 내용을 더한 것입니다. 그래서 숨기지 않고 여기서 밝힙니다. 원문이 일부러 침묵한 것이라면 마지막 문장을 빼십시오.
 
-### Example D — README prose (STE-flavored mode)
+### 예시 D — README 설명문(STE 문체 모드)
 
-**Before:**
-> Our caching layer is designed to slot seamlessly into your existing stack with minimal friction and no vendor lock-in; it leverages semantic similarity to dramatically reduce the cache misses that traditionally plague LLM workloads.
+**전:**
+> 우리 캐싱 계층은 기존 스택에 매끄럽게 연결되도록 설계되었으며 최소한의 마찰과 벤더 종속성 없음을 약속합니다; 의미 유사도를 활용하여 LLM 워크로드를 괴롭히던 캐시 미스를 극적으로 줄입니다.
 
-**Violations flagged:**
-- Marketing adjectives and claims without measurement ("seamlessly", "minimal friction", "dramatically").
-- Semicolon joining two separate ideas.
-- Nominalization and soft phrasing ("is designed to slot into", "leverages").
-- 34 words, over the 25-word descriptive cap.
+**표시된 위반:**
+- 측정값 없는 마케팅 표현(“매끄럽게”, “최소한의 마찰”, “극적으로”).
+- 세미콜론으로 두 아이디어를 이었습니다.
+- 명사형(“없음”)과 완곡한 표현(“약속합니다”), 번역투(“활용하여”).
+- 원문은 24어절로 설명문 기준 25어절 이내입니다. 길이 위반은 없습니다.
 
-**After:**
-> We designed our cache layer to fit into your current stack without vendor lock-in. It uses semantic similarity to reduce cache misses, a long-standing problem for LLM workloads.
+**후:**
+> 우리는 벤더 종속성 없이 기존 스택에 맞도록 캐시 계층을 설계했습니다. 이 계층은 의미 유사도를 사용해 LLM 워크로드의 오랜 문제인 캐시 미스를 줄입니다.
 
-Flavored mode did not force one fixed term per concept. It still cut the marketing adjectives, the semicolon, and the length. It kept "designed to", because the input states a design goal, not a result.
+STE 문체 모드는 한 개념에 한 단어를 강제하지 않았습니다. 그래도 마케팅 형용사, 세미콜론, 긴 문장은 줄였습니다. “설계했습니다”를 유지한 것은 원문이 설계 목표를 말하고 결과를 말하지 않기 때문입니다.
 
-An earlier version of this file added two facts. It said that a normal cache matches requests by exact text. It also said that this cache stores no data outside your stack. The input states neither fact. A rewrite that adds a fact is no longer a rewrite.
+원본 문서의 이전 판은 사실 두 개를 더했습니다. 일반 캐시는 요청을 정확한 텍스트로 맞춘다는 설명과, 이 캐시가 스택 밖에 데이터를 저장하지 않는다는 설명입니다. 원문은 둘 다 말하지 않습니다. 사실을 더한 다시 쓰기는 다시 쓰기가 아닙니다.
 
-## How to Read These Examples
+## 예시를 읽는 방법
 
-Part 1 shows the actual rules this skill is built on. Part 2 shows the transfer: the same discipline — one meaning per word, active voice, simple tense, one instruction per sentence, explicit conditions instead of buried subordinate clauses — makes machine-to-machine and cross-language text safer to parse, not just aircraft manuals.
+1부는 이 스킬이 기반으로 하는 실제 규칙을 보여 줍니다. 2부는 그 규율이 어떻게 옮겨가는지 보여 줍니다. 한 단어에 한 뜻, 능동태, 단순 시제, 한 문장에 지시 하나를 쓰는 규율은 항공기 정비 매뉴얼에 필요합니다. 같은 규율은 기계 간 텍스트와 다국어 텍스트도 더 안전하게 읽히게 합니다.
