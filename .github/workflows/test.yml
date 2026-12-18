@@ -1,5 +1,7 @@
 name: test
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -7,12 +9,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: "3.12"
       - name: Selftest
         run: python3 scripts/ste-lint-ko.py --selftest
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
       - name: Korean docs pass the linter
         run: python3 scripts/ste-lint-ko.py SKILL.md README.md references/writing-rules.md
       - name: Edge cases report the expected findings
         run: |
-          python3 scripts/ste-lint-ko.py --json examples/linter-edge-cases.md > out.json || true
-          python3 -c "import json; d=json.load(open('out.json')); r=sorted(f['rule'] for f in d['violations'] if f['level']=='advisory-free'); assert r==['dangling-conjunction','dangling-conjunction'], r"
+          rc=0
+          python3 scripts/ste-lint-ko.py --json examples/linter-edge-cases.md > "$RUNNER_TEMP/out.json" || rc=$?
+          test "$rc" -eq 1
+          python3 -c "import json, os; d=json.load(open(os.environ['RUNNER_TEMP'] + '/out.json')); hard=[(f['line'], f['rule']) for f in d['violations'] if f['level']=='advisory-free']; assert hard==[(7,'dangling-conjunction'),(8,'dangling-conjunction')], hard"

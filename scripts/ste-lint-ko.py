@@ -40,7 +40,15 @@ I = re.IGNORECASE
 ACTION_NOUNS = (
     r"(?:검토|분석|조사|확인|설치|실행|적용|관리|지원|개선|최적화|작업|처리|"
     r"수정|변경|삭제|생성|업데이트|테스트|검사|평가|계획|설계|구현|배포|"
-    r"모니터링|점검|검증|정리|제공|안내|요청|응답|비교|계산|변환|저장|로드|"
+    r"모니터링|점검|검증|정리|안내|요청|응답|비교|계산|변환|저장|로드|"
+    r"업로드|다운로드|압축|해제|초기화|재시작|중지|시작|종료|수행|실시|진행)"
+)
+# "가능하다" 패턴에서 제외할 일반 목적어 명사. "이 작업이 가능하다"는
+# 명사형이 아니라 정상 문장이므로 잡지 않습니다.
+PLAIN_ACTION_NOUNS = (
+    r"(?:검토|분석|조사|확인|설치|실행|적용|관리|지원|개선|최적화|처리|"
+    r"수정|변경|삭제|생성|업데이트|테스트|검사|평가|계획|설계|구현|배포|"
+    r"모니터링|점검|검증|정리|안내|요청|응답|비교|계산|변환|저장|로드|"
     r"업로드|다운로드|압축|해제|초기화|재시작|중지|시작|종료|수행|실시|진행)"
 )
 
@@ -49,74 +57,106 @@ RULES = [
     ("semicolon", HARD, re.compile(r";"),
      "세미콜론은 ASD-STE100 규칙 8.1에서 금지합니다. 문장을 나누십시오."),
     ("marketing-adjective", HARD, re.compile(
-        r"혁신적\w*|강력\w*|매끄러\w*|완벽\w*|최첨단|손쉬\w*|탁월\w*|뛰어난|"
-        r"획기적\w*|압도적\w*|무결점|원활\w*|효율적\w*|고성능|차세대|혁명적\w*|"
-        r"게임\s*체인저|업계\s*최고|세계\s*최고|"
-        r"\b(?:seamless(?:ly)?|robust(?:ly)?|powerful|cutting[- ]edge|"
+        r"혁신적\w*|강력\w*|매끄[러럽]\w*|완벽\w*|최첨단|손[쉬쉽]\w*|탁월\w*|"
+        r"뛰어난|뛰어나\w*|획기적\w*|압도적\w*|무결점|원활\w*|효율적\w*|고성능|"
+        r"차세대|혁명적\w*|게임\s*체인저|업계\s*최고|세계\s*최고|"
+        r"(?<![A-Za-z])(?:seamless(?:ly)?|robust(?:ly)?|powerful|cutting[- ]edge|"
         r"effortless(?:ly)?|blazing[- ]fast|world[- ]class|"
-        r"state[- ]of[- ]the[- ]art|game[- ]chang(?:ing|er))\b", I),
+        r"state[- ]of[- ]the[- ]art|game[- ]chang(?:ing|er))(?![A-Za-z])", I),
      "마케팅 형용사입니다. 지우거나, 주장을 뒷받침하는 측정값으로 바꾸십시오."),
     ("nominalization", HARD, re.compile(
-        rf"{ACTION_NOUNS}(?:을|를)\s+(?:수행|실시|진행|제공|하다|한다|합니다|하여|"
+        rf"{ACTION_NOUNS}(?:을|를)\s+(?:수행|실시|진행)(?:하다|한다|합니다|하여|"
         r"해서|한|하는|하였다|했습니다|했고|했으며|하도록|하십시오|하세요|해라)"
-        rf"|{ACTION_NOUNS}(?:이|가)\s+가능(?:하다|합니다|한|하며|하여|해서|하고|했다|했습니다)"
-        rf"|{ACTION_NOUNS}(?:을|를)\s+할\s+(?:수|수도|필요가)\s+(?:있다|있습니다|있으며|있고|있어)"
-        rf"|{ACTION_NOUNS}(?:을|를)\s+해야\s+(?:한다|합니다)"
-        r"|(?:하는|할)\s+것이\s+(?:가능|필요|바람직)(?:하다|합니다|한|하며|하여|해서|하고|했다|했습니다)"
+        rf"|{PLAIN_ACTION_NOUNS}(?:이|가)\s+가능(?:하다|합니다|한|하며|하여|해서|하고|했다|했습니다)"
+        rf"|{PLAIN_ACTION_NOUNS}(?:을|를)\s+할\s+(?:수|수도)\s+(?:있다|있습니다|있으며|있고|있어)"
+        r"|(?:하는|할)\s+것이\s+(?:가능|필요)(?:하다|합니다|한|하며|하여|해서|하고|했다|했습니다)"
         r"|(?:할|될)\s+필요가\s+(?:있다|있습니다|있으며|있고|있어)", I),
      "명사형 표현이 동작을 가립니다. 동사를 쓰십시오: '검토를 수행한다' 대신 '검토한다'."),
     ("officialese", HARD, re.compile(
-        r"에\s+있어(?:서)?|(?:을|를)\s+통해(?:서)?|(?:과|와)\s+관련하여|"
-        r"에\s+관하여|라는\s+점에서|(?:으로|로)\s+인해(?:서)?", I),
+        r"(?:작업|처리|경우|과정|단계|구현|설계|사용|실행|검토|분석|관점|측면|문제|상황)에\s+있어(?:서)?|"
+        r"(?:을|를)\s+통해(?:서)?|(?:과|와)\s+관련하여|에\s+관하여|라는\s+점에서|"
+        r"(?:으로|로)\s+인해(?:서)?", I),
      "번역투이거나 군더더기 표현입니다. '~에서', '~로', '~ 때문에'처럼 짧게 쓰거나 문장을 나누십시오."),
     ("double-passive", HARD, re.compile(
-        r"(?:되어|지어|쓰여|보여)(?:진|졌|지는|지고|지며|지면|질|짐|져|지게|지다)|되어지", I),
+        r"(?:되어|지어|쓰여|보여|열려|닫혀|잊혀|불려)"
+        r"(?:집니다|집니까|졌습니다|졌다|졌어요|지는|지고|지며|지면|지므로|지지만|지는데|"
+        r"지도록|지게|질|짐|져|지다|진다|진|졌)", I),
      "이중 피동입니다. '처리된다', '보인다'처럼 한 번만 쓰십시오."),
     ("passive-voice", ADVISORY, re.compile(
-        r"[가-힣]+(?:되어|되어서|되며|되면|되므로|되도록|된다|되었다|됐다|"
-        r"되었습니다|됐습니다|되고|되었고|되지만|되는|되는데)(?=[\s.!?,)]|$)"
-        r"|[가-힣]+(?:어|아|여)(?:진다|졌다|지고|지면|지는|질)(?=[\s.!?,)]|$)", I),
+        r"[가-힣]+(?:되어|되어서|되며|되면|되므로|되도록|되고|되었고|되지만|되는|되는데|"
+        r"된다|되었다|됐다|되었습니다|됐습니다|되었어요|됐어요|됩니다|됩니까|"
+        r"졌습니다|졌다|졌어요|돼요|돼서|돼|될|지어|쓰여|보여)"
+        r"(?=[\s.!?,)]|$)"
+        r"|[가-힣]+(?<!가)집니다(?=[\s.!?,)]|$)"
+        r"|[가-힣]+(?:어|아|여)(?:진다|졌다|지고|지면|지는|질|졌습니다|졌어요|져요)"
+        r"(?=[\s.!?,)]|$)", I),
      "수동태일 수 있습니다. 행위자를 알면 능동태로 쓰고, 행위자를 모르거나 중요하지 않으면 그대로 두십시오."),
-    ("passive-agent", ADVISORY, re.compile(r"(?:에|으로)\s*(?:의해|의하여)(?:서)?", I),
+    ("passive-agent", ADVISORY, re.compile(
+        r"에\s*(?:의해(?:서)?|의하여(?:서)?|의한)", I),
      "행위자를 '~에 의해'로 덧붙였습니다. 행위자를 밝히고 능동태로 쓰십시오."),
     ("vague-reference", ADVISORY, re.compile(
-        r"해당|상기|전술한|앞서\s+언급한|위에서\s+언급한|이와\s+같은|그와\s+같은", I),
+        r"해당(?!합|하(?:다|여|지|고|면|게|였|겠|시|실|는\s+것|지\s+않)|되|없|할)|"
+        r"상기(?!하|시|되)|전술한|앞서\s+언급한|위에서\s+언급한|이와\s+같은|그와\s+같은", I),
      "가리키는 대상이 불명확할 수 있습니다. 파일 이름이나 항목 이름을 직접 쓰십시오."),
     ("double-negation", ADVISORY, re.compile(
         r"하지\s+않을\s+수\s+없|않을\s+수\s+없|없지\s+않|모르지\s+않|못하지\s+않|"
-        r"아니지\s+않|하지\s+않으면\s+안\s+된다|하지\s+않으면\s+안\s+됩니다", I),
+        r"아니지\s+않|(?:[가-힣]+지)\s+않으면\s+안\s*(?:된다|됩니다|될\s+것이다|돼요)", I),
      "이중 부정입니다. 긍정으로 바꾸되 의무·가능의 강도는 유지하십시오."),
     ("continuative-perfect", ADVISORY, re.compile(
-        r"(?:해|하여|되어)\s*왔(?:다|습니다|고|으며|지만)|"
-        r"(?:해|하여|되어)\s*온\s+(?:것이다|것입니다)", I),
+        r"[가-힣]*(?:아|어|여|해|와|워|서|써|켜|쳐|져|봐|줘|려|녀)\s*왔"
+        r"(?:다|습니다|어요|고|으며|지만|는데|죠|지)|"
+        r"[가-힣]*(?:아|어|여|해|와|워|서|써|켜|쳐|져|봐|줘|려|녀)\s*온\s+"
+        r"(?:것이다|것입니다)", I),
      "현재완료적 표현입니다. 현재 효력이 핵심이면 유지하고, 아니면 현재나 단순 과거로 쓰십시오."),
     ("long-compound", ADVISORY, re.compile(r"[가-힣]{14,}"),
-     "긴 복합어입니다. 조사를 넣거나 풀어 쓰십시오(예: '고압 연료 펌프 입구 밸브')."),
+     "긴 복합어입니다. 조사를 넣거나 풀어 쓰십시오(예: '고압 연료 펌프 입구의 밸브 어셈블리')."),
     ("abbreviation", ADVISORY, re.compile(r"\b(?:etc|e\.g|i\.e|cf|vs)\.|등등", I),
      "약어나 모호한 열거 표현입니다. 필요하면 풀어 쓰거나 항목을 명시하십시오."),
 ]
 
 # 한 단어, 한 뜻: 같은 개념에 여러 단어를 돌려쓰는지 검사합니다.
+# 의미가 구분되는 쌍은 hard gate에서 빼고 참고로만 표시합니다.
 SYNONYM_GROUPS = [
-    ("사용자", [r"사용자", r"유저", r"이용자"]),
-    ("확인", [r"확인", r"검증", r"체크"]),
-    ("오류", [r"오류", r"에러"]),
-    ("실행", [r"실행", r"수행"]),
-    ("설정", [r"설정", r"세팅"]),
+    ("사용자", [r"사용자", r"유저", r"이용자"], HARD),
+    ("오류", [r"오류", r"에러"], HARD),
+    ("설정", [r"설정", r"세팅"], HARD),
+    ("확인", [r"확인", r"체크(?!섬|박스|리스트|아웃|포인트)"], HARD),
+    ("확인/검증", [r"확인", r"검증"], ADVISORY),
+    ("실행/수행", [r"실행", r"수행"], ADVISORY),
 ]
-SYNONYM_GROUPS = [(name, [re.compile(p, I) for p in pats]) for name, pats in SYNONYM_GROUPS]
+SYNONYM_GROUPS = [(name, [re.compile(p, I) for p in pats], level)
+                  for name, pats, level in SYNONYM_GROUPS]
+
+# 받침이 ㄴ(종성 4)인 음절과 ㅂ(종성 17)인 음절을 정확한 문자 집합으로
+# 만듭니다. '습니다/ㅂ니다'와 '한다/간다'를 명사 '람다', '지니다'와
+# 구분하려면 표면 문자열만으로는 부족하기 때문입니다.
+_HANGUL_SYLLABLES = range(0xAC00, 0xD7A4)
+_JONG_N = "".join(chr(cp) for cp in _HANGUL_SYLLABLES if (cp - 0xAC00) % 28 == 4)
+_JONG_B = "".join(chr(cp) for cp in _HANGUL_SYLLABLES if (cp - 0xAC00) % 28 == 17)
+_STYLE_END = r"(?=[.!?…]|\s*$)"
 
 FORMAL_POLITE = re.compile(
-    r"(?<![아다])니다(?=[\s.!?,)]|$)"
-    r"|(?:하십시오|십시오|하시기\s+바랍니다)(?=[\s.!?,)]|$)")
-INFORMAL_POLITE = re.compile(r"(?:해요|예요|이에요|네요|세요|어요|아요)(?=[\s.!?,)]|$)")
+    r"[" + _JONG_B + r"]니다" + _STYLE_END
+    + r"|(?:하십시오|십시오|하시기\s+바랍니다)" + _STYLE_END)
+INFORMAL_POLITE = re.compile(
+    r"[가-힣]*(?:해요|예요|이에요|네요|세요|어요|아요|돼요|줘요|려요|져요|"
+    r"써요|워요|와요|가요|나요|까요|죠|지요|봐요|드려요)" + _STYLE_END)
 PLAIN_STYLE = re.compile(
-    r"(?:아니다|다니다)(?=[.!?,)]|$)|(?:하라|해라)(?=[.!?,)]|$)|"
-    r"(?<!니)다(?=[.!?,)]|$)|[가-힣](?:어|아|여)라(?=[.!?,)]|$)")
+    r"(?:한다|된다|이다|있다|없다|아니다|다니다|였다|이었다|하라|해라|가라|보라|"
+    r"쓰라|오라|서라|두라|마라|좋다|크다|작다|많다|적다|같다|빠르다|느리다|"
+    r"쉽다|어렵다|중요하다|필요하다|가능하다)" + _STYLE_END
+    + r"|[" + _JONG_N + r"]다" + _STYLE_END)
 
 DANGLING = re.compile(
-    r"(?:^|\s)(?:그리고|또는|및|하지만|그러나|혹은|내지|또)\s*[,:]?\s*$|"
-    r"(?:을|를)\s+[가-힣]{1,5}(?:고|며|면서|거나)\s*[,:]?\s*$")
+    r"(?<!\S)(?:그리고|또는|및|하지만|그러나|혹은|내지|또)(?=\s*[,:]?\s*$)|"
+    r"([가-힣]{1,10}(?:고|며|면서|거나))(?=\s*[,:]?\s*$)")
+NOUN_CONNECTIVE = re.compile(
+    r"(?:참고|경고|보고|권고|비고|공고|재고|창고|사고|원고|출고|입고|광고|예고|신고|최고)$")
+HEDGE_PASSIVE = re.compile(r"^(?:추정|예상|판단|추론|가능|기대)")
+STATE_CHANGE = re.compile(
+    r"^(?:길어|짧아|없어|커|작아|많아|적어|높아|낮아|빨라|느려|좋아|나빠|"
+    r"달라|사라|늘어|줄어|밝아|어두워|강해|약해|쉬워|어려워|가까워|멀어)"
+    r"(?:지|질|짐|져|졌|진|집니다|졌습니다|졌어요|져요)")
 
 ALL_RULE_IDS = {r[0] for r in RULES} | {
     "long-sentence", "synonym-rotation", "mixed-style", "dangling-conjunction"}
@@ -127,33 +167,104 @@ ABBREVIATIONS = {
     "dept.", "est.", "inc.", "ltd.", "co.", "jr.", "sr.", "st.",
 }
 
-FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
-LIST_MARKER = re.compile(r"^(\s{0,3})([-*+]|\d+[.)])\s+")
-HEADING = re.compile(r"^\s{0,3}#{1,6}\s+")
+FENCE_OPEN = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
+FENCE_CLOSE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
+LIST_MARKER = re.compile(r"^( *)([-*+]|\d{1,9}[.)])[ \t]+")
+HEADING = re.compile(r"^( {0,3}#{1,6})[ \t]+")
 TABLE_SEP = re.compile(r"[\s|:\-]*-[\s|:\-]*")
-INLINE_CODE = re.compile(r"`[^`\n]+`")
 URL = re.compile(r"https?://\S+|www\.\S+")
-HTML_COMMENT = re.compile(r"<!--.*?-->")
-# 인용 부호 안의 예시는 사용이 아니라 언급이므로 검사하지 않습니다.
-KO_QUOTE = re.compile(r"“[^”\n]*”|‘[^’\n]*’|«[^»\n]*»")
-MD_LINK_TARGET = re.compile(r"\]\([^)\s]*\)")
-SENT_END = re.compile(r"[.!?…]+[\"'”’)]*(?=\s|$)")
+QUOTE = re.compile(
+    r"“[^”\n]*”|‘[^’\n]*’|«[^»\n]*»|「[^」\n]*」|『[^』\n]*』|\"[^\"\n]*\"")
+MD_LINK_TARGET = re.compile(r"\]\((?:[^()\n]|\([^()\n]*\))*\)")
+HTML_ENTITY = re.compile(
+    r"&(?:[A-Za-z][A-Za-z0-9]{1,31}|#[0-9]{1,7}|#[xX][0-9A-Fa-f]{1,6});")
+SENT_END = re.compile(r"[.!?…]+[\"'”’)\]*_]*(?=\s|$)")
 WORD = re.compile(r"\S+")
 HAS_ALNUM = re.compile(r"[0-9A-Za-z가-힣]")
+BLOCKQUOTE = re.compile(r" {0,3}> ?")
 
 
 def _blank(m):
     return " " * len(m.group(0))
 
 
-def _mask(line):
-    """같은 길이로 마스크합니다. 코드는 공백으로, URL은 한 단어로 남깁니다."""
-    line = HTML_COMMENT.sub(_blank, line)
-    line = INLINE_CODE.sub(_blank, line)
-    line = KO_QUOTE.sub(_blank, line)
+def _mask_code_spans(line):
+    """CommonMark 인라인 코드 스팬을 같은 길이의 공백으로 바꿉니다."""
+    chars = list(line)
+    i = 0
+    n = len(line)
+    while i < n:
+        if line[i] != "`":
+            i += 1
+            continue
+        j = i
+        while j < n and line[j] == "`":
+            j += 1
+        run = j - i
+        k = j
+        closed = False
+        while k < n:
+            if line[k] != "`":
+                k += 1
+                continue
+            m = k
+            while m < n and line[m] == "`":
+                m += 1
+            if m - k == run:
+                for p in range(i, m):
+                    chars[p] = " "
+                i = m
+                closed = True
+                break
+            k = m
+        if not closed:
+            i = j
+    return "".join(chars)
+
+
+def _mask_comments(line, in_comment):
+    chars = list(line)
+    i = 0
+    n = len(line)
+    while i < n:
+        if in_comment:
+            end = line.find("-->", i)
+            if end == -1:
+                for p in range(i, n):
+                    chars[p] = " "
+                return "".join(chars), True
+            for p in range(i, end + 3):
+                chars[p] = " "
+            i = end + 3
+            in_comment = False
+        else:
+            start = line.find("<!--", i)
+            if start == -1:
+                break
+            end = line.find("-->", start + 4)
+            if end == -1:
+                for p in range(start, n):
+                    chars[p] = " "
+                return "".join(chars), True
+            for p in range(start, end + 3):
+                chars[p] = " "
+            i = end + 3
+    return "".join(chars), False
+
+
+def _mask_line(line, in_comment=False):
+    """같은 길이로 마스크합니다. 코드는 공백, URL은 한 어절로 남깁니다."""
+    line = _mask_code_spans(line)
+    line = QUOTE.sub(_blank, line)
+    line, in_comment = _mask_comments(line, in_comment)
     line = MD_LINK_TARGET.sub(lambda m: "]" + " " * (len(m.group(0)) - 1), line)
     line = URL.sub(lambda m: "U" + " " * (len(m.group(0)) - 1), line)
-    return line
+    line = HTML_ENTITY.sub(_blank, line)
+    return line, in_comment
+
+
+def _mask(line):
+    return _mask_line(line)[0]
 
 
 class Block:
@@ -182,17 +293,64 @@ class Block:
         return cur[1], cur[2] + (offset - cur[0]) + 1
 
 
+def _frontmatter_end(lines):
+    if not lines or lines[0].strip() != "---":
+        return 0
+    for j in range(1, len(lines)):
+        if lines[j].strip() != "---":
+            continue
+        interior = lines[1:j]
+        has_key = any(re.match(r"^[A-Za-z0-9_.-]+\s*:", line) for line in interior)
+        valid = all(
+            not line.strip() or line.lstrip().startswith("#")
+            or re.match(r"^[A-Za-z0-9_.-]+\s*:", line)
+            for line in interior
+        )
+        return j + 1 if has_key and valid else 0
+    return 0
+
+
+def _quote_prefix(raw):
+    pos = 0
+    depth = 0
+    while True:
+        m = BLOCKQUOTE.match(raw, pos)
+        if not m:
+            break
+        pos = m.end()
+        depth += 1
+    return depth, pos, raw[pos:]
+
+
+def _table_separator(line):
+    stripped = line.strip()
+    return "|" in stripped and bool(re.fullmatch(r"[\s|:\-]*-[\s|:\-]*", stripped))
+
+
+def _add_table_cells(blocks, line, lineno, pos):
+    stripped_line = line.strip()
+    start = 0
+    if stripped_line.startswith("|"):
+        start = line.index("|") + 1
+    part = line[start:]
+    offset = pos + start
+    for cell in part.split("|"):
+        stripped = cell.strip()
+        if stripped and not re.fullmatch(r":?-{2,}:?", stripped):
+            b = Block("cell")
+            b.add(stripped, lineno, offset + cell.index(stripped))
+            blocks.append(b)
+        offset += len(cell) + 1
+
+
 def _blocks(text):
-    lines = text.split("\n")
+    lines = text.splitlines()
+    start = _frontmatter_end(lines)
     blocks = []
     cur = None
-    fence = None
-    start = 0
-    if lines and lines[0].strip() == "---":
-        for j in range(1, len(lines)):
-            if lines[j].strip() == "---":
-                start = j + 1
-                break
+    fence = None  # (char, length, quote_depth)
+    in_comment = False
+    quote_depth = 0
 
     def close():
         nonlocal cur
@@ -200,63 +358,77 @@ def _blocks(text):
             blocks.append(cur)
         cur = None
 
-    item_indent = None
     for idx in range(start, len(lines)):
         lineno = idx + 1
         raw = lines[idx]
-        fm = FENCE.match(raw)
-        if fence:
-            if fm and fm.group(1)[0] == fence[0] and len(fm.group(1)) >= len(fence):
+        qd, pos, content_raw = _quote_prefix(raw)
+
+        if fence is not None:
+            if qd < fence[2]:
                 fence = None
-            continue
-        if fm:
+            elif qd == fence[2]:
+                cm = FENCE_CLOSE.match(content_raw)
+                if cm and cm.group(1)[0] == fence[0] and len(cm.group(1)) >= fence[1]:
+                    fence = None
+                continue
+            else:
+                continue
+
+        if not raw.strip():
             close()
-            fence = fm.group(1)
             continue
-        line = _mask(raw)
-        # 블록 인용 표시를 제거하되 열 위치는 유지합니다.
-        bq = re.match(r"^(\s*(?:>\s?)+)", line)
-        if bq:
-            line = " " * len(bq.group(1)) + line[len(bq.group(1)):]
+
+        if qd != quote_depth:
+            close()
+            quote_depth = qd
+
+        line, in_comment = _mask_line(content_raw, in_comment)
+
         if not line.strip():
-            close()
-            item_indent = None
+            # 인라인 코드만 있는 줄은 빈 줄이 아니다. 블록을 이어 간다.
+            if cur is None:
+                cur = Block("para")
+            cur.add("", lineno, pos)
             continue
-        if HEADING.match(line):
+
+        fm = FENCE_OPEN.match(content_raw)
+        if fm:
+            run = fm.group(2)
+            info = fm.group(3)
+            if not (run[0] == "`" and "`" in info):
+                close()
+                fence = (run[0], len(run), qd)
+                continue
+
+        heading = HEADING.match(line)
+        if heading:
             close()
             h = Block("heading")
-            m = HEADING.match(line)
-            h.add(line[m.end():].rstrip(), lineno, m.end())
+            h.add(line[heading.end():].rstrip(), lineno, pos + heading.end())
             blocks.append(h)
             continue
-        if line.lstrip().startswith("|"):
-            close()
-            if TABLE_SEP.fullmatch(line.strip()):
+
+        stripped = line.strip()
+        if stripped.startswith("|") or ("|" in stripped and " | " in line):
+            if _table_separator(stripped):
                 continue
-            pos = line.index("|") + 1
-            for cell in line[pos:].split("|"):
-                stripped = cell.strip()
-                if stripped and not re.fullmatch(r":?-{2,}:?", stripped):
-                    b = Block("cell")
-                    b.add(stripped, lineno, pos + cell.index(stripped))
-                    blocks.append(b)
-                pos += len(cell) + 1
+            close()
+            _add_table_cells(blocks, line, lineno, pos)
             continue
+        if _table_separator(stripped):
+            continue
+
         lm = LIST_MARKER.match(line)
         if lm:
             close()
             cur = Block("item")
-            item_indent = lm.end()
-            cur.add(line[lm.end():].rstrip(), lineno, lm.end())
+            cur.add(line[lm.end():].rstrip(), lineno, pos + lm.end())
             continue
+
         if cur is None:
             cur = Block("para")
         indent = len(line) - len(line.lstrip())
-        if cur.kind == "item" and item_indent is not None and indent < 2 and not bq:
-            close()
-            cur = Block("para")
-            item_indent = None
-        cur.add(line.strip(), lineno, indent)
+        cur.add(stripped, lineno, pos + indent)
     close()
     return blocks
 
@@ -269,9 +441,9 @@ def _sentences(text):
         before = text[start:m.start() + 1]
         tokens = before.split()
         last = tokens[-1].lower() if tokens else ""
+        last_clean = last.lstrip("([{\"'“‘")
         if m.group(0).startswith(".") and (
-                last in ABBREVIATIONS or re.fullmatch(r"\d+\.", last)
-                or re.fullmatch(r"[a-z]\.", last)):
+                last_clean in ABBREVIATIONS or re.fullmatch(r"[a-z]\.", last_clean)):
             continue
         out.append((start, m.end()))
         start = m.end()
@@ -287,6 +459,10 @@ def count_words(text):
 def _finding(filename, lineno, col, rule, level, message, match):
     return {"file": filename, "line": lineno, "col": col, "rule": rule,
             "level": level, "message": message, "match": match}
+
+
+def _overlaps(span, spans):
+    return any(span[0] < end and start < span[1] for start, end in spans)
 
 
 def lint(text, filename="<stdin>", max_words=MAX_WORDS_DESCRIPTION, disabled=frozenset()):
@@ -307,11 +483,20 @@ def lint(text, filename="<stdin>", max_words=MAX_WORDS_DESCRIPTION, disabled=fro
                     filename, ln, col, "long-sentence", HARD,
                     f"{n}어절 문장입니다(기준 {max_words}어절). 문장을 나누십시오.",
                     sent.strip()[:60]))
+        double_spans = []
         for rule, level, pat, msg in RULES:
             for m in pat.finditer(b.text):
+                word = m.group(0)
+                if rule == "double-passive":
+                    double_spans.append(m.span())
+                if rule == "passive-voice":
+                    if HEDGE_PASSIVE.match(word) or STATE_CHANGE.match(word):
+                        continue
+                    if _overlaps(m.span(), double_spans):
+                        continue
                 ln, col = b.where(m.start())
-                findings.append(_finding(filename, ln, col, rule, level, msg, m.group(0)))
-        for gi, (_, pats) in enumerate(SYNONYM_GROUPS):
+                findings.append(_finding(filename, ln, col, rule, level, msg, word))
+        for gi, (_, pats, level) in enumerate(SYNONYM_GROUPS):
             for pi, pat in enumerate(pats):
                 m = pat.search(b.text)
                 if m and (gi, pi) not in first_hit:
@@ -326,13 +511,16 @@ def lint(text, filename="<stdin>", max_words=MAX_WORDS_DESCRIPTION, disabled=fro
         if b.kind == "item":
             m = DANGLING.search(b.text)
             if m:
-                ln, col = b.where(m.start())
-                findings.append(_finding(
-                    filename, ln, col, "dangling-conjunction", HARD,
-                    "목록 항목이 접속사나 연결 어미로 끝납니다. 항목을 완결하거나 조건을 문장으로 쓰십시오.",
-                    m.group(0).strip()))
+                word = m.group(1) or m.group(0)
+                if not (m.group(1) and NOUN_CONNECTIVE.search(word)):
+                    off = m.start(1) if m.group(1) else m.start()
+                    ln, col = b.where(off)
+                    findings.append(_finding(
+                        filename, ln, col, "dangling-conjunction", HARD,
+                        "목록 항목이 접속사나 연결 어미로 끝납니다. 항목을 완결하거나 조건을 문장으로 쓰십시오.",
+                        word))
 
-    for gi, (name, pats) in enumerate(SYNONYM_GROUPS):
+    for gi, (name, pats, level) in enumerate(SYNONYM_GROUPS):
         hits = sorted(
             ((first_hit[(gi, pi)], pi) for pi in range(len(pats)) if (gi, pi) in first_hit),
             key=lambda h: h[0][0].where(h[0][1]))
@@ -341,14 +529,14 @@ def lint(text, filename="<stdin>", max_words=MAX_WORDS_DESCRIPTION, disabled=fro
             ln, col = b.where(off)
             used = ", ".join(h[0][2] for h in hits)
             findings.append(_finding(
-                filename, ln, col, "synonym-rotation", HARD,
+                filename, ln, col, "synonym-rotation", level,
                 f"'{name}'에 여러 단어를 썼습니다({used}). 한 개념에는 한 단어만 쓰십시오.", word))
 
     if len(style_hits) >= 2:
         ordered = sorted(style_hits.items(), key=lambda kv: (kv[1][0], kv[1][2]))
         second_style, (_, b, off, word) = ordered[1]
         ln, col = b.where(off)
-        names = {"formal": "합니다체", "informal": "해요체", "plain": "한다체"}
+        names = {"formal": "격식체", "informal": "해요체", "plain": "한다체"}
         used = ", ".join(names[s] for s, _ in ordered)
         findings.append(_finding(
             filename, ln, col, "mixed-style", HARD,
@@ -392,13 +580,30 @@ def _non_negative_int(value):
     return n
 
 
+def _positive_int(value):
+    try:
+        n = int(value)
+    except ValueError:
+        n = 0
+    if n < 1:
+        raise argparse.ArgumentTypeError("1 이상의 정수를 입력하십시오")
+    return n
+
+
 def selftest():
     def rules(text, **kw):
         return [f["rule"] for f in lint(text, **kw)[0]]
 
+    def hard(text, **kw):
+        return [f for f in lint(text, **kw)[0] if f["level"] == HARD]
+
     cases = [
         ("파일을 연다; 경로를 읽는다.", "semicolon"),
         ("이 도구는 매끄러운 통합을 제공한다.", "marketing-adjective"),
+        ("이 도구는 매끄럽게 연결된다.", "marketing-adjective"),
+        ("이 도구는 손쉽게 설정된다.", "marketing-adjective"),
+        ("이 기능은 뛰어나다.", "marketing-adjective"),
+        ("seamless하게 연결된다.", "marketing-adjective"),
         ("파일 검토를 수행한다.", "nominalization"),
         ("파일 확인이 가능하다.", "nominalization"),
         ("파일을 확인하는 것이 가능하다.", "nominalization"),
@@ -407,17 +612,25 @@ def selftest():
         ("이 도구를 통해 파일을 읽는다.", "officialese"),
         ("오류로 인해 작업이 멈췄다.", "officialese"),
         ("파일이 처리되어진다.", "double-passive"),
+        ("결과가 보여집니다.", "double-passive"),
         ("파일이 처리된다.", "passive-voice"),
+        ("파일이 삭제됩니다.", "passive-voice"),
         ("파일이 서버에 의해 삭제된다.", "passive-agent"),
+        ("파일이 서버에 의한 것이다.", "passive-agent"),
         ("해당 파일을 연다.", "vague-reference"),
         ("이 작업을 하지 않을 수 없다.", "double-negation"),
+        ("파일을 읽지 않으면 안 된다.", "double-negation"),
         ("이 기능은 개선되어 왔다.", "continuative-perfect"),
+        ("우리는 보고서를 받아 왔다.", "continuative-perfect"),
         ("고압연료펌프입구밸브어셈블리", "long-compound"),
         ("파일을 확인한다. 파일을 검증한다.", "synonym-rotation"),
         ("사용자가 로그인한다. 유저가 목록을 본다.", "synonym-rotation"),
         ("파일을 엽니다. 파일을 읽는다.", "mixed-style"),
+        ("파일을 엽니다. 결과가 표시돼요.", "mixed-style"),
         ("- 파일을 열고\n- 경로를 저장한다.", "dangling-conjunction"),
+        ("- 항목을 확인 및", "dangling-conjunction"),
         (" ".join(["단어"] * 26) + ".", "long-sentence"),
+        ("파일을 확인한다. 등등 확인한다.", "abbreviation"),
     ]
     for text, expected in cases:
         got = rules(text)
@@ -431,27 +644,58 @@ def selftest():
         "원인은 데이터 형식일 가능성이 있습니다.",
         "요청이 실패한 것으로 보입니다.",
         "아마 오류일 것입니다.",
+        "원인으로 추정된다.",
         # 약어와 소수점은 문장을 나누지 않습니다.
         "예: 파일 e.g. 데이터를 연다. 그리고 읽는다.",
-        # 코드와 URL은 세지 않습니다.
+        # 코드, URL, HTML 엔티티.
         "`검토를 수행한다; 매끄러운` 코드를 실행한다.",
+        "``검토를 수행한다 ` 매끄러운`` 코드를 실행한다.",
         "```\n검토를 수행한다; 매끄러운.\n```\n파일을 연다.",
+        "> ```\n> 파일을 연다; 경로를 읽는다.\n> ```\n파일을 연다.",
         "자세한 내용은 https://example.com/a;b 를 본다.",
+        "값은 &amp; 기호로 구분한다.",
+        "<!-- 파일 검토를 수행한다; 매끄러운 --> 파일을 연다.",
         # 한 개념에는 한 단어.
         "파일을 확인한다. 경로를 확인한다.",
         # 인용 부호 안은 언급이므로 검사하지 않습니다.
         "“파일 검토를 수행한다; 매끄러운”이라고 쓰지 않는다.",
+        "『파일 검토를 수행한다; 매끄러운』이라고 쓰지 않는다.",
+        '이 문장은 "파일을 삭제한다."로 고칩니다.',
+        # 오탐 방지.
+        "파일이 이 폴더에 있어서 바로 읽는다.",
+        "데이터가 캐시에 있어 응답이 빠르다.",
+        "| AWS 람다 | 함수를 실행합니다. |",
+        "요청마다, 토큰을 검사합니다.",
+        "기존보다, 속도가 빠릅니다.",
+        "(캐나다)",
+        "이 필드는 예약어라, 쓸 수 없습니다.",
+        "이 값은 키를 지닙니다.",
+        "이 작업을 합니다.",
+        "보안 업데이트를 제공합니다.",
+        "- 아래 표를 참고",
+        "- 오류를 경고",
+        "- 결과를 보고",
+        "- 업그레이드를 권고",
+        "체크섬을 확인합니다.",
+        "이 기능은 길어지고 짧아질 수 있다.",
+        "파일을 엽니다. 경로를 저장합니다.",
+        "파일을 연다. 경로를 저장한다.",
         # 자연스러운 문장.
         "파일을 열고 경로를 저장한다.",
+        "- 파일을 열고\n경로를 저장한다.",
     ]
     for text in clean:
-        got = [f for f in lint(text)[0] if f["level"] == HARD]
+        got = hard(text)
         assert not got, (text, got)
-    for text in clean[:6]:
+    for text in clean[:7]:
         assert not lint(text)[0], (text, lint(text)[0])
 
     assert len(_sentences("예: 파일 e.g. 데이터를 연다. 시작한다.")) == 2
+    assert len(_sentences("예: 파일 (e.g. 데이터)를 연다. 다음이다.")) == 2
+    assert len(_sentences("기본값은 0. 다음 값은 1.5이다.")) == 2
+    assert len(_sentences("**첫 문장이다.** **둘째 문장이다.**")) == 2
     assert count_words(_mask("파일을 `foo bar` 연다 — 지금.")) == 3
+    assert count_words(_mask("자세한 내용은 https://example.com/a;b 를 본다.")) == 5
     assert "long-sentence" not in rules(" ".join(["단어"] * 20) + ".", max_words=25)
     assert "long-sentence" in rules(" ".join(["단어"] * 21) + ".", max_words=MAX_WORDS_INSTRUCTION)
     assert not rules("파일이 처리된다.", disabled={"passive-voice"})
@@ -459,24 +703,40 @@ def selftest():
     assert (f["line"], f["col"]) == (3, 4), f
     t = lint("| 열 | 내용 |\n|---|---|\n| a | 이 기능은 혁신적이다. |")[0]
     assert t and t[0]["line"] == 3 and t[0]["rule"] == "marketing-adjective", t
+    # 중첩 목록과 블록 인용 경계
+    assert "dangling-conjunction" in rules("- 상위\n    - 하위 항목이고")
+    assert "long-sentence" not in rules("**첫째다.** " + " ".join(["단어"] * 13) + ".")
+    b = lint("**전:**\n> 짧은 문장.\n\n**후:**\n> 다른 문장.")[0]
+    assert not b, b
+    # 표 안에서 처음 나온 규칙과 블록 인용 코드 펜스
+    assert not hard("> ```text\n> 파일을 연다; 경로를 읽는다.\n> ```")
+    # 프런트매터는 실제 YAML key가 있을 때만 무시합니다.
+    assert "semicolon" in rules("---\n파일을 연다; 경로를 읽는다.\n---\n")
+    assert not rules("---\nname: test\ndescription: x\n---\n파일을 연다.")
+    # 다중 줄 HTML 주석
+    assert not hard("<!--\n파일을 연다; 경로를 읽는다.\n-->\n파일을 연다.")
+    # 목록 항목의 위치와 줄 번호
+    e = [x for x in lint("- 항목을 확인 및")[0] if x["rule"] == "dangling-conjunction"][0]
+    assert (e["line"], e["col"]) == (1, 10), e
     print("selftest ok")
     return 0
 
 
 def main(argv):
     parser = argparse.ArgumentParser(
-        description="ASD-STE100 원칙을 따르는 한국어 기술 문서 린터(비공식 적응판)")
+        description="ASD-STE100 원칙을 따르는 한국어 기술 문서 린터(비공식 적응판)",
+        allow_abbrev=False)
     parser.add_argument("paths", nargs="*", metavar="FILE")
     parser.add_argument("--json", action="store_true", help="결과를 JSON으로 출력")
     parser.add_argument("--baseline", type=_non_negative_int, default=0, metavar="N",
                         help="위반이 N개를 넘을 때만 실패(기본 0)")
     parser.add_argument("--disable", type=_rule_list, action="append", default=[], metavar="IDS",
                         help="규칙 비활성화, 쉼표로 구분")
-    parser.add_argument("--max-words", type=_non_negative_int, default=MAX_WORDS_DESCRIPTION,
+    parser.add_argument("--max-words", type=_positive_int, default=MAX_WORDS_DESCRIPTION,
                         metavar="N",
                         help=f"문장당 어절 기준(기본 {MAX_WORDS_DESCRIPTION}, 지시문은 {MAX_WORDS_INSTRUCTION})")
     parser.add_argument("--selftest", action="store_true", help="내장 테스트 실행")
-    args = parser.parse_args(argv)
+    args = parser.parse_intermixed_args(argv)
     if args.selftest:
         return selftest()
     disabled = set().union(*args.disable) if args.disable else set()
@@ -484,16 +744,20 @@ def main(argv):
     sources = args.paths or ["-"]
     for path in sources:
         try:
-            text = sys.stdin.read() if path == "-" else open(path, encoding="utf-8").read()
-        except OSError as e:
+            if path == "-":
+                text = sys.stdin.read()
+            else:
+                with open(path, encoding="utf-8") as fh:
+                    text = fh.read()
+        except (OSError, UnicodeDecodeError) as e:
             print(f"오류: {e}", file=sys.stderr)
             return 2
         f, w = lint(text, "<stdin>" if path == "-" else path, args.max_words, disabled)
         findings += f
         words += w
-    hard = sum(1 for f in findings if f["level"] == HARD)
-    report(findings, words, args.json, hard, args.baseline)
-    return 1 if hard > args.baseline else 0
+    hard_count = sum(1 for f in findings if f["level"] == HARD)
+    report(findings, words, args.json, hard_count, args.baseline)
+    return 1 if hard_count > args.baseline else 0
 
 
 if __name__ == "__main__":
