@@ -66,7 +66,7 @@ ASD의 공식 약 900단어 승인 사전은 **복제하지 않습니다**. 표�
 [skills CLI](https://skills.sh/)로 저장소를 복제하지 않고 설치할 수 있습니다. 프로젝트 루트에서 실행하십시오.
 
 ```bash
-npx skills add ppzxc/asd-ste100-skill
+npx skills add ppzxc/asd-ste100-ko-skill
 ```
 
 이 명령은 GitHub 저장소에서 스킬을 받아 현재 프로젝트에 설치합니다. CLI는 익명 설치 텔레메트리(스킬 이름과 시각, 개인 정보나 기기 정보 없음)를 skills.sh 순위에 보냅니다. 끄려면 `DISABLE_TELEMETRY=1`을 설정하십시오.
@@ -76,7 +76,7 @@ npx skills add ppzxc/asd-ste100-skill
 ### 복제
 
 ```bash
-git clone https://github.com/ppzxc/asd-ste100-skill ~/.claude/skills/asd-ste100-ko
+git clone https://github.com/ppzxc/asd-ste100-ko-skill ~/.claude/skills/asd-ste100-ko
 ```
 
 이 명령은 저장소를 `~/.claude/skills/`에 복제해 모든 Claude Code 프로젝트에서 스킬을 쓸 수 있게 합니다. 기여자나 `git pull`로 최신 상태를 유지하려는 사람에게 적합합니다.
@@ -84,10 +84,10 @@ git clone https://github.com/ppzxc/asd-ste100-skill ~/.claude/skills/asd-ste100-
 ### Claude Code 플러그인
 
 ```bash
-claude plugin install asd-ste100-ko --marketplace ppzxc/asd-ste100-skill
+claude plugin install asd-ste100-ko --marketplace ppzxc/asd-ste100-ko-skill
 ```
 
-이 명령은 마켓플레이스를 추가하고 `asd-ste100-ko` 스킬을 설치합니다.
+이 명령은 마켓플레이스를 추가하고 `asd-ste100-ko` 스킬을 설치합니다. Claude Code 2.1.292 이상에서 한 번에 설치합니다. 그보다 오래된 버전에서는 `claude plugin marketplace add ppzxc/asd-ste100-ko-skill`을 먼저 실행한 뒤 `claude plugin install asd-ste100-ko@asd-ste100-ko-skill`을 실행하십시오.
 
 ## 사용법
 
