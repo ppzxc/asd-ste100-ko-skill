@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -152,32 +153,80 @@ class ParserAndRuleTests(unittest.TestCase):
             if level == "advisory-free":
                 self.assertEqual(rc, 1, (text, rule, data))
 
-    def test_after_examples_and_word_counts(self):
-        lines = (ROOT / "examples" / "before-after.md").read_text(encoding="utf-8").splitlines()
-        before, after = [], []
-        i = 0
-        while i < len(lines):
-            if lines[i].startswith("**전:**") or lines[i].startswith("**후:**"):
-                is_after = lines[i].startswith("**후:**")
-                i += 1
-                block = []
-                while i < len(lines) and lines[i].startswith(">"):
-                    block.append(lines[i][1:].strip())
-                    i += 1
-                (after if is_after else before).append(" ".join(block))
-            else:
-                i += 1
-        self.assertEqual([len(b.split()) for b in before], [25, 18, 24, 24])
-        rc, data = lint_json("\n\n".join(after))
-        self.assertEqual(rc, 0, data)
-        self.assertEqual(data["hard_count"], 0, data)
-
     def test_edge_case_fixture_expected_findings(self):
         result = run_lint("--json", "examples/linter-edge-cases.md")
         self.assertEqual(result.returncode, 1)
         data = json.loads(result.stdout)
         hard = [(v["line"], v["rule"]) for v in data["violations"] if v["level"] == "advisory-free"]
         self.assertEqual(hard, [(7, "dangling-conjunction"), (8, "dangling-conjunction")])
+
+
+def lint_summary(text):
+    rc, data = lint_json(text)
+    return {
+        "words": data["words"],
+        "exit_code": rc,
+        "hard_count": data["hard_count"],
+        "count": data["count"],
+        "violations": [
+            {key: v[key] for key in ("level", "rule", "line", "col", "match")}
+            for v in data["violations"]
+        ],
+    }
+
+
+def blockquote_after(lines, label):
+    start = lines.index(label) + 1
+    block = []
+    while start < len(lines) and lines[start].startswith(">"):
+        block.append(lines[start][1:].strip())
+        start += 1
+    return " ".join(block).strip()
+
+
+class ExampleDocumentTests(unittest.TestCase):
+    def setUp(self):
+        self.document = (ROOT / "examples" / "before-after.md").read_text(encoding="utf-8")
+        self.lines = self.document.splitlines()
+
+    def test_part1_table_matches_linter(self):
+        start = self.lines.index("## 1부 — 규칙별 검증 예시")
+        end = self.lines.index("## 2부 — 에이전트 출력에 적용")
+        rows = []
+        for line in self.lines[start:end]:
+            if not line.startswith("| ") or line.startswith("| 규칙 ") or line.startswith("|---"):
+                continue
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) == 4:
+                rows.append(cells)
+        self.assertEqual(len(rows), 9, rows)
+        for label, rule_id, before_cell, after_cell in rows:
+            rule = rule_id.strip("`")
+            before = before_cell.strip("“”")
+            after = after_cell.strip("“”")
+            before_rc, before_data = lint_json(before)
+            hard_rules = [v["rule"] for v in before_data["violations"]
+                          if v["level"] == "advisory-free"]
+            self.assertIn(rule, hard_rules, (label, before, before_data))
+            self.assertEqual(before_rc, 1, (label, before_data))
+            after_rc, after_data = lint_json(after)
+            self.assertEqual(after_rc, 0, (label, after_data))
+            self.assertEqual(after_data["count"], 0, (label, after_data))
+
+    def test_part2_measurements_match_linter(self):
+        sections = re.split(r"(?m)^### 예시 [A-D] — .+$", self.document)[1:]
+        self.assertEqual(len(sections), 4)
+        for section in sections:
+            lines = section.splitlines()
+            before = blockquote_after(lines, "**전:**")
+            after = blockquote_after(lines, "**후:**")
+            blocks = dict(re.findall(
+                r"\*\*(전|후) 린터 실측:\*\*\s*```json\s*(\{.*?\})\s*```",
+                section, flags=re.S))
+            self.assertEqual(set(blocks), {"전", "후"}, section[:200])
+            self.assertEqual(json.loads(blocks["전"]), lint_summary(before))
+            self.assertEqual(json.loads(blocks["후"]), lint_summary(after))
+            self.assertEqual(json.loads(blocks["후"])["count"], 0)
 
 
 if __name__ == "__main__":
