@@ -1,8 +1,10 @@
 # asd-ste100-ko — 에이전트 출력을 위한 쉬운 기술 한국어
 
+> **이 저장소는 [github.com/danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill)의 포크입니다.** 원본 스킬을 한국어 기술 텍스트에 맞게 적응한 한국어판입니다.
+
 [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/)(STE)의 원칙을 한국어 기술 텍스트에 적용하는 Claude Code 스킬입니다. 길고 모호한 한국어를 짧고 분명한 한국어로 다시 씁니다.
 
-이 저장소는 [danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill)의 한국어 포트입니다. 원본은 영어 항공 정비 지시에 쓰던 통제 언어의 규율을 **AI 에이전트**가 읽는 출력에 맞게 바꾼 스킬입니다. 여기서는 같은 규율을 한국어에 맞게 옮겼습니다.
+원본은 영어 항공 정비 지시에 쓰던 통제 언어의 규율을 **AI 에이전트**가 읽는 출력에 맞게 바꾼 스킬입니다. 여기서는 같은 규율을 한국어에 맞게 옮겼습니다.
 
 > **ASD-STE100은 영어만 정의합니다.** 공식 한국어 STE 표준은 없습니다. 이 저장소의 한국어 규칙은 ASD-STE100의 원칙을 한국어에 맞게 바꾼 적응이며 ASD 표준이 아닙니다. 인증된 STE 문서가 필요하면 진짜 표준을 사용하십시오.
 
